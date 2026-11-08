@@ -7,3 +7,4 @@ react-kindle/
 node_modules/
 # Device dumps (kept on disk + device-side backups, not in git)
 backups/
+eink-emulator/

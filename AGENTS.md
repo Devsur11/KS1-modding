@@ -124,9 +124,50 @@ monorepo's duplicate package names; always use the standalone flow below).
   Keep it.
 - **Metro vs monorepo.** Never build apps inside `react-kindle\apps\` (haste
   duplicate-package collision). Standalone dir + packed tarball only.
+- **Watch the real disk, not WSL's.** `df ~` shows VHD fantasy (~900G free);
+  the truth is `df /mnt/c` (host drive, ~18G here). QEMU build + base images
+  need ~5-7G. Deleted files don't shrink the VHD until a compact
+  (`wsl --shutdown` + Optimize-VHD, kills all jobs — maintenance only).
 - **Node matrix.** kppmods UI/workbench: Node 24+ (WSL) / 26 (Windows fine).
   react-kindle apps: Node 16.20.2 ONLY (`~/node16`), Metro 0.66 breaks on new
   Node. Wrong Node is still the #1 failure.
+
+## Emulator loop (Scribe 1, fw 5.20.1) — prefer over device deploys
+
+Runner checkout is `~/eink-emulator` (WSL); the Windows `eink-emulator\` copy is
+the pristine record. Known deviations baked into the runner, do not "fix":
+- QEMU is at branch-tip `b75b93c`, committed locally in the runner. The
+  upstream pin `0b90580` is orphaned (404 everywhere, GitHub won't serve it),
+  and `.gitmodules` still points at it. `qemu.py`'s plain `submodule update`
+  is satisfied by the local commit.
+- WSL git needs `url.https://github.com/.insteadOf git@github.com:` or the
+  qemu submodule hangs on SSH auth forever.
+- `~/bin/kindletool` is a wrapper feeding stdin from /dev/null; the real
+  binary is `kindletool.real`. KindleTool fatals on `freopen(NULL,stdin)`
+  under headless `wsl --exec` (see `wsl-kindletool-wrapper.sh`).
+
+Instance `scribe1-5201` (`--model kindle-scribe-1 --profile dvt`, stock +
+auto-opkg, no `--jbsh`). Currently RUNNING headless (QMP + serial sockets).
+SSH `root@127.0.0.1:4022`, key `~/eink-emulator/build/ssh/id_ed25519`
+(`scp` needs `-O`). QMP ports 4022/4023 deliberately avoid the real Kindle's
+2222. `run` blocks forever — it ends only via `eink-qmp.py ... quit`.
+- Deploy: `kindle-deploy.sh --host 127.0.0.1 --port 4022 --user root
+  --key ~/eink-emulator/build/ssh/id_ed25519 --target kindlehf`.
+  Backup/links/scriptlet logic is target-agnostic.
+- Verify: `kppmod status` (all packages, native errors 0), then
+  `eink-qmp.py --machine scribe1-5201 screendump /tmp/x.ppm` +
+  `convert-shot.py` → PNG. Always PPM — this QEMU build has no libpng, so
+  the PNG path errors out.
+- `kppmod status`/`list` print EMPTY while the broker is still preparing
+  after a reload, and SSH stalls under first-boot load. Both are transient:
+  wait, re-check `pending_jobs`, do NOT redeploy blindly. Same for
+  "KPP did not register with LIPC" right after a reload under TCG.
+- After guest reboot: re-run activate + `kppmods-start` (or the KPP Mods
+  scriptlet). Instance persists on disk. Throwaway runs:
+  `run NAME --headless -- -snapshot`.
+- The guest is 5.20.1 (libc 2.35) — the same Bootlin kindlehf build as the
+  real device deploys unchanged. Verified 2026-11-08: 13/13 extensions,
+  retitled Workplace footer, zero native errors (see `emu-home2.png`).
 
 ## Verification checklist (both tracks)
 
