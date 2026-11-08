@@ -1,0 +1,139 @@
+# Agent instructions — Kindle UI work in this folder
+
+Target device (verified, do not re-detect): Kindle Scribe 1, firmware 5.20.0.1,
+ARMv7 hard-float → **kindlehf** profile, glibc **2.35**, `/app/bin/KPPSimpleLauncher`
+present, eink-sdk + kppmods already installed and running.
+SSH: `root@<kindle-ip>:2222`, key `~/.ssh/id_ed25519_kindle`
+(Windows path `%USERPROFILE%\.ssh`). Never change these defaults; pass through.
+
+Layout of `Desktop\kindle-modding\`:
+- `kppmods\` — framework checkout (extensions live in `kppmods\extensions\`)
+- `react-kindle\` — component toolkit source (do not edit; consume via tarball)
+- `ScribeGallery\` — working standalone app (template for new apps)
+- `react-kindle-0.1.0.tgz` — packed library (rebuild with `npm run pack:library`
+  from `react-kindle\` if the toolkit source ever changes)
+- `backups\` — device backups. Back up before every deploy.
+- `*.sh` / `*.ps1` — build, backup, deploy scripts (see START-HERE.md).
+
+Toolchains (do not reinstall): WSL Fedora has Node 24 (kppmods), Node 16.20.2
+at `~/node16` (react-kindle ONLY), Bootlin gcc 11.3/glibc 2.35 as
+`~/kindle-toolchain/arm-kindlehf-linux-gnueabihf` (max GLIBC 2.34 ≤ device 2.35).
+Never build native code with the Fedora system gcc (glibc too new, fails on device).
+`koxtoolchain` full source build is NOT needed; Bootlin is the blessed toolchain.
+
+After every device reboot, the runtime is gone from RAM (by design). Re-apply with:
+`sh /mnt/us/.eink-sdk/control/activate` then
+`/var/run/eink-sdk/usr/bin/kppmods-start`, or tap the **KPP Mods** scriptlet in
+the library. Verify with `. /var/local/kindle-opkg/env; kppmod status`.
+
+## A. kppmods extensions (integrate INTO stock UI)
+
+Use for: launcher tabs, Settings pages, Quick Settings controls, status items.
+Reference: `kppmods\docs\extensions.md`, `extension-api.md`, `manifest.md`.
+
+1. Scaffold `kppmods\extensions\<id>\` with `manifest.json`:
+   `{"schema_version": 2, "id": "<id>", "version": "1.0.0",
+   "title": "...", "needs": ["ui-host"], "ui": ["main.jsx"],
+   "settings": {...defaults...}}`. Keep `id` lowercase, version semver.
+2. `main.jsx` must export `activate(extension)`. Register UI via
+   `extension.tabs.add({id, title, component})`, hide stock items with
+   `extension.tabs.hide(stockId)`, rename stock footer buttons with
+   `extension.tabs.retitle(stockId, title)` (custom API added in this
+   checkout — see Field notes). Components come from
+   `react-kindle` (`KindleProvider`, `Button`, `Text` — wrap everything in
+   `KindleProvider firmware={...} applicationId="com.lab126.KPPMainApp"`).
+   Persist with `useSetting(key, default)` from `@kppmods/react`; never use
+   browser `div`/`button` — they do not render on device. Register disposers via
+   return value or `extension.onDispose`.
+3. Develop in the browser workbench (no device needed):
+   `cd kppmods && npm run dev -- --package <id>`, open http://127.0.0.1:4173.
+   The inspector shows activation/setting/action events. `useSetting` persists
+   to localStorage here; device state is separate.
+4. Ship it: `.\Build-Kindlehf.ps1` (or `--sync-from-windows` if you edited on
+   Windows), then `.\Kindle-Deploy.ps1` (auto-backs-up), then on device
+   `kppmod enable <id>` (or Settings → Extensions → Apply). `kppmod list` /
+   `kppmod status` must show it with no native errors.
+5. Rules: one extension per directory; UI-only changes need no native rebuild
+   but this repo's flow rebuilds all (fine, ~10 min). Native libs, manifest
+   `needs`/`native` fields, settings schemas, host/toolkit changes can NOT be
+   live-pushed — they need build + deploy + reload. There is no opkg rollback;
+   the backup tarball is the rollback.
+
+## B. react-kindle standalone apps (full-screen, beside stock UI)
+
+Use for: self-contained apps launched via KPPSimpleLauncher
+(deployed to `/mnt/us/extensions/<Name>`). Template: copy
+`react-kindle\examples\basic\` to a new sibling dir (e.g. `MyApp\`), then
+`npm run pack:library` in `react-kindle\` and `npm install <tarball>` in the
+app dir (do not build inside `react-kindle\apps\` — Metro chokes on the
+monorepo's duplicate package names; always use the standalone flow below).
+
+1. Copy `ScribeGallery\` to a new sibling dir, rename in `app.json`:
+   `{"name": "MyApp", "id": "com.lab126.MyApp", ...}` — id must be
+   `com.lab126.` + letters/digits, starting with a letter. Edit `App.js`;
+   import controls from `react-kindle`. Session-only state by default; write
+   your own persistence if needed.
+2. Toolchain: Node 16.20.2 ONLY (`export PATH="$HOME/node16/bin:$PATH"` in WSL;
+   repo `engines` pins `16.20.x`, Metro 0.66 breaks on newer Node).
+3. Build offline for this device: `npm run build -- 5.20.0.1` → payload in
+   `build/apps/<Name>/5.20.0.1/` (`js/app.hbc` = Hermes bytecode 84,
+   `entry.js`, `config.appmgrd`, `target.json`). Firmware ≥5.18 selects the
+   `unified` styling profile automatically. Build warnings about
+   `performance`/`MessageChannel`/`requestAnimationFrame` are benign (provided
+   by the KPP runtime).
+4. Deploy: `npm run deploy -- --host root@<kindle-ip> --port 2222
+   --identity ~/.ssh/id_ed25519_kindle --launch`. It auto-detects firmware
+   from `/etc/prettyversion.txt` and ABI-checks binaries. Stop the app on
+   device before redeploying.
+5. Rules: keep the app's `package-lock.json`; if `react-kindle` source changes,
+   repack the tarball and `npm install <tarball>` in the app. Never commit
+   `build\` output.
+
+## Field notes (learned the hard way — read before changing framework or deploy)
+
+- **Component-less registry items are hazardous.** `hide`/`retitle` items have no
+  component, so every loop that assumes one must exclude them: route creation
+  and footer buttons in `ui/adapters/tabs.js`, `visibleTabs` in
+  `preview/app.jsx`. Missing an exclusion creates a phantom tab that freezes
+  KPP when pressed (happened with `workplace-tab`). Validation in
+  `ui/host/contributions.js` must also skip the component requirement for them.
+- **Direct-copy deploy must replicate opkg hooks.** `tools/packaging/ipk.py`
+  `postinst` copies `kppmods.sh` to `/mnt/us/documents/kppmods.sh` (the library
+  scriptlet). `kindle-deploy.sh` now does this; if you add payload paths,
+  mirror any new `postinst` behavior too.
+- **Runtime links come from manifests, not the filesystem.** `activate` only
+  links what `/mnt/us/.eink-sdk/manifests/*.links` describes (applied via
+  `eink-sdk-links apply`). Direct-copied files are invisible until
+  `kindle-deploy.sh` regenerates `manifests/kppmods.links`. On redeploy it
+  `remove`s the old manifest first so deleted files don't leave stale links.
+- **Device tar is BusyBox.** No GNU flags (`--ignore-failed-read` breaks the
+  whole archive). Build file lists with `[ -e ... ]` tests instead.
+- **Reboots wipe runtime state by design** (`/var/run/*`, Upstart overlay).
+  `/mnt/us/.eink-sdk` (payload + manifests) survives. Never "fix" a reverted
+  UI with a redeploy — re-run activate + start.
+- **glibc ceiling is the gate.** Binaries must need ≤ device glibc (2.35 here;
+  check with `readelf -V | grep GLIBC`). Never use the Fedora system gcc for
+  device binaries. If the ceiling changes (new firmware), re-verify before
+  deploying.
+- **eink-opkg-beta is the device installer only.** It provides opkg + feeds on
+  the Kindle; it is NOT the private packaging SDK (`release.py --sdk` needs a
+  checkout with `support/scripts/build-opkg`). Don't go looking for IPK
+  building here.
+- **SSH from WSL needs staged keys.** Keys under `/mnt/c` fail OpenSSH
+  permission checks — `kindle-env.sh:ensure_key` copies to `~/.ssh` with 600.
+  Keep it.
+- **Metro vs monorepo.** Never build apps inside `react-kindle\apps\` (haste
+  duplicate-package collision). Standalone dir + packed tarball only.
+- **Node matrix.** kppmods UI/workbench: Node 24+ (WSL) / 26 (Windows fine).
+  react-kindle apps: Node 16.20.2 ONLY (`~/node16`), Metro 0.66 breaks on new
+  Node. Wrong Node is still the #1 failure.
+
+## Verification checklist (both tracks)
+
+- [ ] Correct Node (24 for kppmods UI, 16.20.2 for apps) — wrong Node is the #1 failure.
+- [ ] kindlehf target, ARM ELF, max GLIBC ≤ 2.34 (`readelf -V | grep GLIBC`).
+- [ ] Backup exists in `backups\` before deploy; device-side backup noted.
+- [ ] Post-deploy: `kppmod status` clean (extensions) or app launches via
+  KPPSimpleLauncher with no `ui:error` (apps).
+- [ ] If UI reverts after reboot: re-run activate + kppmods-start (see top),
+  do not redeploy blindly.
