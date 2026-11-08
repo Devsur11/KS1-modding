@@ -168,6 +168,9 @@ SSH `root@127.0.0.1:4022`, key `~/eink-emulator/build/ssh/id_ed25519`
 - The guest is 5.20.1 (libc 2.35) — the same Bootlin kindlehf build as the
   real device deploys unchanged. Verified 2026-11-08: 13/13 extensions,
   retitled Workplace footer, zero native errors (see `emu-home2.png`).
+- Graphical runs: QEMU was rebuilt with SDL (`wsl-emu-sdl.sh`, needs
+  `SDL2-devel` + reconfigure). `Emu-Graphical.ps1` opens the instance in a
+  WSLg window (keeps 4022/4023 so agents can still SSH while you watch).
 
 ## Verification checklist (both tracks)
 
