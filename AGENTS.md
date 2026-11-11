@@ -1,5 +1,38 @@
 # Agent instructions — Kindle UI work in this folder
 
+## Shared knowledge (required)
+
+Use `knowledge/` in this workspace as the designated, version-controlled knowledge
+folder. Read `knowledge/README.md` and relevant notes before investigating an issue.
+After meaningful debugging, implementation, build or deployment work, create or
+update a dated topic note there and add it to the index. Record the symptom,
+evidence, root cause, failed approaches, final fix, reproducible commands,
+validation, limitations and backup/rollback references. Distinguish observed
+results from assumptions; update the note when an attempted fix fails.
+
+Keep secrets, raw firmware, full Home responses, screenshots and build outputs
+out of Git. Store local inspection artifacts in `kppmods/.cache/` and reference
+them from the note when useful. Capture only minimal, sanitized examples in notes
+or tests. Each nested checkout is a separate Git repository: commit code there,
+commit knowledge and workspace instructions here, and record the code commit in
+the knowledge note. Do not include unrelated user changes.
+
+Prefer the real Kindle for inspection and verification. Use the emulator only as
+a last resort; its startup can take about half an hour. Start with read-only SSH
+inspection and local builds, then obtain permission for device writes below.
+For UI fixes, verify the visible screen, not just clean runtime status. Screenshots
+already on the device and read-only framebuffer copies can be inspected without
+creating files on the Kindle. See `knowledge/2026-11-11-hide-kindle-plus.md`.
+
+## Device write permission
+
+Ask the user for explicit permission before every write operation on the Kindle.
+This includes deployment, runtime activation/start/reload, enabling or disabling
+extensions, configuration changes, and creating or deleting device-side files
+(including backups). Read-only SSH inspection and local workspace edits may
+proceed without asking. Do not infer device-write permission from a request to
+build an extension.
+
 Target device (verified, do not re-detect): Kindle Scribe 1, firmware 5.20.0.1,
 ARMv7 hard-float → **kindlehf** profile, glibc **2.35**, `/app/bin/KPPSimpleLauncher`
 present, eink-sdk + kppmods already installed and running.

@@ -3,7 +3,8 @@
 # Flow: auto-backup PC copy -> upload dist -> server-side backup ->
 # copy into /mnt/us/.eink-sdk/usr -> prepare-runtime -> kppmods-start -> verify.
 # Usage: kindle-deploy.sh [--host H] [--port P] [--user U] [--key PATH]
-#        [--target kindlehf|kindlepw2] [--dist DIR] [--skip-backup]
+#        [--target kindlehf|kindlepw2] [--dist DIR] [--skip-backup] [--no-restart]
+# --no-restart installs files/links but defers runtime activation and reload.
 set -eu
 HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 # shellcheck disable=SC1091
@@ -11,6 +12,7 @@ HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 TARGET="kindlehf"
 DIST=""
 SKIP_BACKUP=0
+RESTART=1
 while [ $# -gt 0 ]; do
   case "$1" in
     --host) KINDLE_HOST="$2"; shift 2;;
@@ -26,6 +28,7 @@ while [ $# -gt 0 ]; do
     --dist) DIST="$2"; shift 2;;
     --dist=*) DIST="${1#--dist=}"; shift;;
     --skip-backup) SKIP_BACKUP=1; shift;;
+    --no-restart) RESTART=0; shift;;
     -h|--help) sed -n '2,8p' "$0"; exit 0;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
@@ -96,8 +99,12 @@ ls -l /var/run/eink-sdk/usr/bin/kppmod /var/run/eink-sdk/usr/bin/kppmods-start"
 echo "=== scriptlet (opkg postinst equivalent) ==="
 $SSH "mkdir -p /mnt/us/documents && cp -f /mnt/us/.eink-sdk/usr/share/kppmods/kppmods.sh /mnt/us/documents/kppmods.sh && ls -l /mnt/us/documents/kppmods.sh"
 echo "=== rebuild runtime cache + restart ==="
-$SSH "sh /mnt/us/.eink-sdk/control/activate && /var/run/eink-sdk/usr/bin/kppmods-start"
+if [ "$RESTART" = 1 ]; then
+  $SSH "sh /mnt/us/.eink-sdk/control/activate && /var/run/eink-sdk/usr/bin/kppmods-start"
+else
+  echo "Runtime activation/restart deferred (--no-restart)."
+fi
 echo "=== verify ==="
-$SSH ". /var/local/kindle-opkg/env 2>/dev/null; kppmod status 2>&1 | head -30"
+$SSH "if [ -x /var/run/eink-sdk/usr/bin/kppmod ]; then /var/run/eink-sdk/usr/bin/kppmod status 2>&1 | head -30; fi"
 $SSH "rm -rf /tmp/kppmods-new"
 echo "OK deployed $TARGET ($TS)"
