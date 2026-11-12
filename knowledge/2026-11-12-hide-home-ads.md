@@ -4,16 +4,18 @@
 
 `hide-home-ads` 1.0.0 hides Amazon book merchandising cards on the Home tab:
 the recommendation carousels, product cards, author-follow cards, campaign
-cards and the Kindle+ announcement. It keeps the user's Owned content (Quick
-notes, Jump back in, Recently added), the welcome/setup cards, feature tips,
-system banners and the stock Back to top link.
+cards and the Kindle+ announcement. It also removes the feed page scrollbar and
+the stock Back to top card. It keeps the user's Owned content (Quick notes, Jump
+back in, Recently added), the welcome/setup cards, feature tips and system
+banners.
 
 Verified on the real Kindle (Scribe 1, firmware 5.20.1.0.2) with a read-only
 framebuffer copy: before deployment Home showed 12 book cards (11 with template
-18, one with template 5) plus template 13; after reload the recommendation rows
-were gone and the stock layout metrics were unchanged. `kppmod status` reported
-`homeFeed: 1350`, `homeFeedLegacy: 1272`, zero native errors, no pending jobs,
-and only `ui:ready` (no `ui:error`).
+18, one with template 5) plus template 13; after reload the recommendation rows,
+scrollbar and Back to top were gone, with no stock “problem loading” message.
+`kppmod status` reported `homeFeed: 1350`, `homeFeedLegacy: 1272`,
+`homeScroll: 1276`, zero native errors, no pending jobs, and only `ui:ready`
+(no `ui:error`).
 
 ## Evidence: the actual card data
 
@@ -56,32 +58,44 @@ visible "Write On-Page With These Books" row is template 18.
    `extension.React.createElement` alone did not intercept the Home card
    elements. Kept only as a best-effort fallback; the per-instance factory guard
    is the reliable mechanism.
-5. **Filtering `state.cardList` shifted the layout.** Removing all ad cards
-   emptied the paginated scroll container; the stock right scrollbar disappeared
-   and the content expanded to the screen edge, so the user reported the content
-   as off-centered. Fixed by leaving `state.cardList` and pagination untouched
-   and returning `null` from the instance `_cardTemplateFactory`. The scroll
-   container keeps its width and margin; measured rule bounds before/after were
-   identical (left 137, right 1794).
+5. **Filtering `state.cardList` removed the scrollbar and triggered fallbacks.**
+   Collapsing the feed to an empty or Back-to-top-only list made the stock
+   renderer show “There was a problem loading the Home feed” and drop the
+   scrollbar margin. The final version keeps the complete card list, hides ads
+   and `BackToTop` at the card factory, and collapses the recommendation feed to
+   one page. A 65 px right margin on the root view keeps the centered content at
+   the scrollable layout's x position.
+6. **Kept cards were misclassified by `CardData.templateId`.** The library card
+   can carry an id that also appears on an ad card. The filter now treats
+   `Template` as authoritative and only consults `templateId` when `Template` is
+   absent.
+7. **The reported misalignment was user scrolling.** The user later confirmed
+   that the shifted “Recently added” row was their horizontal scroll position,
+   not this extension. The final layout was accepted as-is.
 
 ## Final implementation
 
-Code in the separate `kppmods/` checkout, commit `0dcc9c5` on
-`kindle-modding/retitle-workplace`:
+Code in the separate `kppmods/` checkout on branch
+`kindle-modding/retitle-workplace` (see the follow-up commit for the final
+one-page layout):
 
 - `extensions/hide-home-ads/` — manifest, filter, entry point and README.
-- `tools/hermes/signatures.py` — optional signatures `homeFeed` and
-  `homeFeedLegacy`.
+- `tools/hermes/signatures.py` — optional signatures `homeFeed`,
+  `homeFeedLegacy` and `homeScroll`.
 - `src/runtime/hermes/tables.inc` — regenerated native discovery metadata.
 - `release.json` — extension added to the normal build.
-- `tools/check-hide-home-ads.cjs` — filter, both Home classes, layout
-  passthrough and lifecycle checks.
+- `tools/check-hide-home-ads.cjs` — filter, both Home classes, one-page path,
+  root margin and lifecycle checks.
 
 The extension patches `render` on every resolved Home class, then wraps that
 instance's `_cardTemplateFactory` once. Ad cards are matched by `Template`
-(`Template2/5/9/12/13/14/17/18/20/21/26/49Card`) or `CardData.templateId`.
-Kept cards: `TemplateFromYourLibraryCard`, welcome/OOBE, highlights, banners and
-Back to top. It never inspects book titles, authors, covers or the whole feed.
+(`Template2/5/9/12/13/14/17/18/20/21/26/49Card`); `CardData.templateId` is only a
+fallback when `Template` is absent. It hides `BackToTop` too. When the feed is
+only ads plus the library card, it keeps the complete list, collapses
+`slidingWindow` to one page, and adds a 65 px right margin to the root view. This
+removes the scrollbar and Back to top without the stock “problem loading” view
+and without moving the content's left x. It never inspects book titles, authors,
+covers or the whole feed.
 
 `hide-kindle-plus` remains compatible: it wraps the template-13 component
 export; this extension returns `null` before that component is created. Both can
@@ -122,15 +136,20 @@ package.
 
 ## Validation and visual evidence
 
-- `HomeQuick notes`, `Jump back in`, `Recently added` remain visible.
-- Recommendation rows and the Kindle+ announcement are gone.
-- Before/after layout bounds: horizontal rules x=137..1794 in both; the content
-  stays centered.
-- Stock `Back to top` remains visible at the end of the feed.
-- `kppmod status`: `homeFeed: 1350`, `homeFeedLegacy: 1272`, native errors 0,
-  pending jobs empty.
+- `Quick notes`, `Jump back in`, `Recently added` remain visible.
+- Recommendation rows, the Kindle+ announcement, the page scrollbar and the
+  stock Back to top are gone.
+- The stock “There was a problem loading the Home feed” view does not appear.
+- Root right margin 65 px keeps the centered content at the scrollable layout's
+  x; the left content edge remains at the stock position. The user accepted the
+  final layout.
+- `kppmod status`: `homeFeed: 1350`, `homeFeedLegacy: 1272`,
+  `homeScroll: 1276`, native errors 0, pending jobs empty.
 - `kppmod --request state`: only `ui:ready`, no `ui:error`.
-- Local check: `Home ad filter, render guard, passthrough and disposal checks
+- `kppmod list`: all 16 packages available; the six previously disabled ones
+  (antidox, fake-registration, launcher, quick-settings, status-items,
+  workplace-tab) still report `enabled: false`.
+- Local check: `Home ad filter, scrollbar pad, passthrough and disposal checks
   passed`; ESLint and Prettier clean.
 
 Artifacts are local and untracked in `kppmods/.cache/home-ads/` (before/after
@@ -143,7 +162,10 @@ screenshots or device backups.
   templates pass through.
 - The extension hides cards after the feed data loads; a very brief first paint
   could in theory show an ad before the instance guard runs. Not observed.
-- Back to top stays because it is stock navigation and preserves the feed page.
+- The 65 px root margin is the observed scrollbar gap on Scribe 1 at default
+  scale; a different display scale may need adjustment.
+- The first paint of a newly opened Home session briefly shows the stock layout
+  before the render guard settles. Not observed as a flash on e-ink.
 - Disable `hide-home-ads` and apply changes to restore stock rendering. The
   pre-deploy PC backup is `backups/kindle-backup-20261112-221622.tgz`; the
   device-side backup is `/mnt/us/.eink-sdk-backup-20261112-221622`. There is no

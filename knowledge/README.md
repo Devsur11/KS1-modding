@@ -8,10 +8,10 @@ evidence changes a diagnosis or a fix is verified.
 
 - [2026-11-12: Hide all Amazon Home book ads](2026-11-12-hide-home-ads.md) —
   `hide-home-ads` hides template 18/5/13 recommendation rows and the rest of
-  the merchandising cards while keeping Owned content. Documents the FX/legacy
-  Home class split, instance-property card factory, layout/scrollbar incident,
-  the disabled-extension deployment mistake and restoration, and real-device
-  before/after verification.
+  the merchandising cards, removes the feed scrollbar and stock Back to top, and
+  keeps Owned content. Documents the FX/legacy Home class split, instance-property
+  card factory, one-page/padding layout work, the disabled-extension deployment
+  mistake and restoration, and real-device before/after verification.
 
 - [2026-11-12: Stylus (canvas) keyboard](2026-11-12-stylus-keyboard.md) —
   the stock on-screen keyboard already contains a canvas/handwriting mode, but
