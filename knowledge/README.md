@@ -6,6 +6,14 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-11-11: Home Quick notes](2026-11-11-home-quick-notes.md) — reuse the stock
+  LaunchPad to replace the Recent items books bar; discovery, native API guard,
+  expanded preview default and verified Home layout; missing native client, disabled
+  notebook backend; reference dump confirms platform gates, plugin registration and
+  legacy notebook migration dependency; guarded two-feature native patch, Bootlin
+  build and emulator testing with fake registration (Nov 12). Verified preview
+  opens the editor, plus adds page2, and page2 persists through close/reopen;
+  includes emulator boot/input/watchdog recovery and cloud-sync limitations.
 - [2026-11-11: Hide Kindle+ on Home](2026-11-11-hide-kindle-plus.md) — the missed
   template-13 announcement, semantic renderer discovery, device permission flow,
   build/deploy steps and visual verification without device-side screenshot writes.
