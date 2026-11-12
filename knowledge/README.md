@@ -10,8 +10,8 @@ evidence changes a diagnosis or a fix is verified.
   the stock on-screen keyboard already contains a canvas/handwriting mode, but
   hides its touch/pen toggle unless weblab treatment `KINDLE_FEATURE_1429460`
   resolves to `T1` and HWR assets validate. Added the `stylus-keyboard` native
-  preload for the `kb` job; emulator-verified toggle and canvas, real Kindle
-  files identical, deployment not yet performed.
+  preload for the `kb` job; emulator- and real-device-verified toggle, canvas and
+  recognized suggestions. Includes the post-activation footer incident and fix.
 
 - [2026-11-12: Workspace folders and adding books](2026-11-12-workspace-folders.md) —
   AddToWorkspace native gate33 and backend dependencies; subfolder method already

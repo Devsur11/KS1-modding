@@ -11,10 +11,13 @@ weblab treatment locally (`KINDLE_FEATURE_1429460` → `T1`) and leaves every ot
 treatment and stock visibility rule untouched. It does not add a keyboard or a
 recognizer; both already exist in firmware 5.20.x.
 
-Verified on the local Scribe-1 emulator (5.20.1): the toggle appears, tapping it
-opens the canvas keyboard ("Write here using your stylus"), and `kb` logs
-`HWR input mode opened successfully`. The real Kindle was left read-only; it has
-not been deployed to yet.
+Verified on the real Kindle (5.20.1.0.2): the toggle appears, the canvas opens,
+and the live screen showed the recognized suggestions while typing in Search.
+The same flow was verified on the local Scribe-1 emulator (5.20.1).
+
+The device's stored mode was already `cnvs`, so text fields open the canvas
+first; tap the keyboard icon in the toggle to return to the touch keypad. The
+last choice persists in `/var/local/system/keyboard.conf`.
 
 ## User-visible problem
 
@@ -128,14 +131,48 @@ and `lib/libkppmods-stylus-keyboard.so`.
   `conf-normal/<locale>.conf` entries were created only to pass `stat64` during
   UI testing, then removed. Actual handwriting recognition was not exercised on
   the emulator; the real device ships the real assets.
+- Real device read-only checks before install: `libkb.so` and `kb` md5 matched
+  the analyzed emulator copies, and the en_US HWR resource plus config existed.
+- Real-device install used the minimal path: PC backup
+  `backups/kindle-backup-20261112-205600.tgz`, device backup
+  `/mnt/us/.eink-sdk-backup-20261112-205617`, copy of the three extension files
+  into `/mnt/us/.eink-sdk/usr/lib/kppmods/extensions/stylus-keyboard`,
+  regeneration of `manifests/kppmods.links`, then `control/activate` and
+  `kppmods-start`.
+- Real-device `/var/log/messages` showed `treatment=T1 enabled=1`, `HWR assets
+  validated successfully` for `en_US`, `Opening HWR Keyboard canvas`, and
+  `HWR input mode opened successfully` on repeated keyboard open/close cycles.
+- A live framebuffer read (8 bpp, 1872x4960, stride 1872) showed the Search field
+  with typed text and the canvas keyboard with the pen toggle selected and
+  recognized suggestions (`that`, `what`, `than`, `chat`, `hat`, …). This is the
+  user-visible confirmation that stylus keyboard mode is enabled on the device.
+
+### Footer incident during installation
+
+After the first activation the KPP bottom navigation bar was missing. `kppmod
+status` was clean and `pending_jobs` was empty, but the UI host's `ui:ready`
+event reported `tabs: []`; the enabled package set did not include the disabled
+`launcher`/`workplace-tab` packages. `kppmod reload` restarted KPP and restored
+the footer (Home, Library, Workplace, More). The user subsequently reported the
+footer issue resolved by itself after closing Search. The extension is
+native-only and does not touch KPP chrome; treat this as a transient KPP UI
+state after a runtime restart. If it recurs, reload KPP once and verify the
+footer before concluding the extension caused it.
 
 ## Deployment and rollback
 
-Not deployed to the real Kindle in this session; it requires explicit user
-approval plus a fresh backup. Use the normal kppmods build/deploy flow
-(`build-kindlehf.sh`, `kindle-deploy.sh`, which backs up first) or install the
-extension payload and reload. Activation restarts `kb` with `LD_PRELOAD`, which
-is how the preload reaches the process.
+Deployed to the real Kindle on 2026-11-12 with the minimal extension-only path
+described above. Backups:
+
+- PC: `backups/kindle-backup-20261112-205600.tgz`
+- Device: `/mnt/us/.eink-sdk-backup-20261112-205617` (extension store, links
+  manifest and `/var/lib/kppmods`).
+
+Use the normal kppmods build/deploy flow (`build-kindlehf.sh`,
+`kindle-deploy.sh`, which backs up first) for future releases. Activation
+restarts `kb` with `LD_PRELOAD`, which is how the preload reaches the process.
+After a native-only extension is added, check the KPP footer; if it is missing
+after the restart, run `kppmod reload` once.
 
 Disable `stylus-keyboard` and apply (or remove the package and reload) to restore
 the stock keyboard at the next `kb` restart. Select the keyboard icon in the
@@ -162,6 +199,7 @@ Do not redeploy blindly.
 ## Repository references
 
 - `kppmods` commit `6339e5f` (extension, manifest, native build, release entry).
+  Follow-up `ba79d65` documents usage and mode persistence.
 - Workspace knowledge commit for this note and the index entry.
 - Local evidence kept untracked in `kppmods/.cache/stylus-keyboard/`
   (`emulator-status.json`, `emulator-kb.log`); screenshots were inspected but
