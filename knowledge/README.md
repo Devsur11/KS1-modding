@@ -6,6 +6,13 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-11-12: Stylus (canvas) keyboard](2026-11-12-stylus-keyboard.md) —
+  the stock on-screen keyboard already contains a canvas/handwriting mode, but
+  hides its touch/pen toggle unless weblab treatment `KINDLE_FEATURE_1429460`
+  resolves to `T1` and HWR assets validate. Added the `stylus-keyboard` native
+  preload for the `kb` job; emulator-verified toggle and canvas, real Kindle
+  files identical, deployment not yet performed.
+
 - [2026-11-12: Workspace folders and adding books](2026-11-12-workspace-folders.md) —
   AddToWorkspace native gate33 and backend dependencies; subfolder method already
   true; live screen lacks creation tile, account registered, gate33 code unpatched;
