@@ -647,3 +647,13 @@ persistence remain for user confirmation; emulator interactions already verified
 
 Deployment log private .cache/home-quick-notes/kindle-deploy12.log and compact
 status source kindle-status12.json. User unrelated deletion emu-home2.png untouched.
+
+## User confirmation — Nov 12
+
+After deployment and the request to try Create folder and Add book or document,
+the user reported: "It worked." Record the Workspace upgrade as user-confirmed
+working on the physical Kindle, in addition to the emulator interaction checks
+and read-only on-device plus-tile verification above. The report did not specify
+individual operations, so do not claim separately verified cloud synchronization,
+purchased-book eligibility or reboot persistence. No additional device access,
+writes or configuration changes were needed to record this confirmation.

@@ -16,8 +16,8 @@ evidence changes a diagnosis or a fix is verified.
   three-gate activation and backend initialization confirmed, zero native errors;
   emulator UI verified folder creation, adding a synthetic library document and
   moving it into the folder. Released1.2.0 (ec9565c), deployed with backups;
-  real Kindle clean status and visible plus tile verified. Device interactions /
-  cloud sync remain for confirmation.
+  real Kindle clean status and visible plus tile verified; user confirmed the
+  deployed upgrade works. Cloud sync and reboot persistence not separately tested.
 
 - [2026-11-11: Home Quick notes](2026-11-11-home-quick-notes.md) — reuse the stock
   LaunchPad to replace the Recent items books bar; discovery, native API guard,
