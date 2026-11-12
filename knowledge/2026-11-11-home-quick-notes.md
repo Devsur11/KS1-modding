@@ -734,3 +734,45 @@ Code committed in the nested `kppmods` repository as `50571ea`
 (`Enable stock Home Quick Notes with guarded native feature defaults`).
 Includes the extension, semantic Hermes discovery tables and host regression
 checks. Final JavaScript regression and both repository diff checks passed.
+
+### Real Kindle deployment — Nov 12, explicitly authorized
+
+User requested "Deploy the extension to kindle." Deployed the tested kindlehf
+1.1.0 payload using the normal backup/install/activate/reload script, fixed real
+SSH defaults unchanged. Seven ARM ELF payloads passed GLIBC<=2.34 verification.
+Preserved existing disabled selections, including fake-registration disabled;
+no emulator watchdog markers or recovery workarounds were applied to the Kindle.
+
+Backups before install:
+- `backups/kindle-quicknotes-data-20261112-150703.tgz`: streamed read-only metadata
+  snapshot including ksdk databases, kppmods state and existing selected notebook
+  state paths; tar listing validated. This is NOT a full backup of old notebooks.
+- `backups/kindle-backup-20261112-150703.tgz`: normal SDK/kppmods backup, tar-exit0,
+  archive validated.
+- Device payload copy: `/mnt/us/.eink-sdk-backup-20261112-150703`.
+
+Deploy finished successfully, current runtime `runtime.smJeZk`, KPP PID4899.
+Status: home-quick-notes1.1.0 active, both native defaults enabled in memory,
+UI script evaluated, zero native errors in KPP and statusbar, no pending jobs.
+Logs at15:07:34 guestUTC report QuickNotes and Notebooks rearch initialized;
+15:07:39 reports QN initialized successfully.
+
+Read-only framebuffer streaming to the PC (no device screenshot file) showed the
+native lined editor, Page1of1, with a visible ink stroke. Saved privately as
+`.cache/home-quick-notes/kindle-deployed-20261112.png`. No automated device input
+was issued. This confirms the editor is visible on the real device; it does not
+independently validate stroke persistence, add-page behavior, legacy migration,
+cloud sync or reboot recovery on that device. Those remain separate checks.
+
+User subsequently confirmed real-device usage: "everything works with the
+internet connection." This confirms the user-visible workflow on the actual
+Kindle while online. Offline operation, cloud-sync correctness, legacy notebook
+migration and reboot recovery were not separately established by that report.
+
+### Display-name change — Nov 12
+
+Renamed the extension title to `Kindle scribe 1'st gen upgrader` at the user's
+request, and updated its README heading. The internal `home-quick-notes` ID,
+native library names and behavior remain unchanged, preserving existing settings.
+Validated the manifest title and JSON locally. This rename has not been deployed;
+no Kindle writes were performed.

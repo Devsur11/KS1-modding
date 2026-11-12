@@ -6,6 +6,17 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-11-12: Workspace folders and adding books](2026-11-12-workspace-folders.md) —
+  AddToWorkspace native gate33 and backend dependencies; subfolder method already
+  true; live screen lacks creation tile, account registered, gate33 code unpatched;
+  native tile/action configuration checks and registration callback wiring located;
+  tile capability traced to configurator slot48; policy flag122 identified;
+  exact capability name and live suppression unresolved. Experimental AddToWorkspace33
+  RAM patch built and scanner-tested; backed-up emulator KPP restarted as PID25395,
+  three-gate activation and backend initialization confirmed, zero native errors;
+  emulator UI verified folder creation, adding a synthetic library document and
+  moving it into the folder. Cloud sync / real-device testing remain unverified.
+
 - [2026-11-11: Home Quick notes](2026-11-11-home-quick-notes.md) — reuse the stock
   LaunchPad to replace the Recent items books bar; discovery, native API guard,
   expanded preview default and verified Home layout; missing native client, disabled
@@ -14,6 +25,8 @@ evidence changes a diagnosis or a fix is verified.
   build and emulator testing with fake registration (Nov 12). Verified preview
   opens the editor, plus adds page2, and page2 persists through close/reopen;
   includes emulator boot/input/watchdog recovery and cloud-sync limitations.
+  Deployed1.1.0 to the real Kindle; user confirmed everything works while online.
+  Display name now `Kindle scribe 1'st gen upgrader` in source (rename not deployed).
 - [2026-11-11: Hide Kindle+ on Home](2026-11-11-hide-kindle-plus.md) — the missed
   template-13 announcement, semantic renderer discovery, device permission flow,
   build/deploy steps and visual verification without device-side screenshot writes.
