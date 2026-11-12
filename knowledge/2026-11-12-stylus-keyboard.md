@@ -146,6 +146,10 @@ and `lib/libkppmods-stylus-keyboard.so`.
   with typed text and the canvas keyboard with the pen toggle selected and
   recognized suggestions (`that`, `what`, `than`, `chat`, `hat`, …). This is the
   user-visible confirmation that stylus keyboard mode is enabled on the device.
+- Final `kppmod status`: `stylus-keyboard` 1.0.0 enabled, `pending_jobs` empty,
+  native errors 0 for `kppmainapp` and `statusbar`. The built library
+  (`md5 16030534…`) is byte-identical in the SDK store and the active runtime
+  snapshot, and `kb` has it mapped.
 
 ### Footer incident during installation
 
