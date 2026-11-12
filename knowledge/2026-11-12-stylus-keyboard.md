@@ -162,6 +162,7 @@ Do not redeploy blindly.
 ## Repository references
 
 - `kppmods` commit `6339e5f` (extension, manifest, native build, release entry).
+- Workspace knowledge commit for this note and the index entry.
 - Local evidence kept untracked in `kppmods/.cache/stylus-keyboard/`
   (`emulator-status.json`, `emulator-kb.log`); screenshots were inspected but
   not committed.
