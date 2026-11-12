@@ -613,3 +613,37 @@ scanner tests and display-name change committed in nested kppmods as ec9565c
 (Enable Workspace folder and document actions on Scribe 1). Version bumped1.2.0;
 README now documents observed emulator result and remaining validation limits.
 Preparing backup/build/deploy/reload under that explicit authorization.
+
+## Real Kindle deployment — Nov 12, authorized and completed
+
+User requested "Commit. Then I authorise deployment to kindle." Code commit
+ ec9565c (version1.2.0), investigation commit95c900f. Synced only the extension
+source to WSL, rebuilt normal kindlehf targets and installed staging. Verified
+packaged manifest1.2.0 with requested title, native maxGLIBC_2.4. No toolkit or
+firmware binary changed. Deploy script used fixed SSH defaults and normal backup,
+copy, link-manifest generation, scriptlet, activation and runtime reload flow.
+
+Backups before install (validated tar listings):
+- backups/kindle-workspace-data-20261112-185930.tgz: /mnt/us/system/ksdk and
+  persistent kppmods settings. This is a metadata/state snapshot, NOT full legacy
+  notebook-content backup. Streamed directly to PC; initially timestamp-less
+  local name due shell quoting, then renamed locally to deployment timestamp.
+- backups/kindle-backup-20261112-185930.tgz: normal SDK/payload backup, tar-exit0.
+- Device rollback payload /mnt/us/.eink-sdk-backup-20261112-185930.
+
+Reload succeeded; current runtime.SvzRrv, KPP PID7531, statusbar7487. Status:
+1.2.0 active with all3 defaults named in startup log, UI script evaluated,
+zero native errors, operation_pendingfalse and pending_jobs[]. Disabled selection
+preserved, including fake-registration OFF. No emulator scheduling or watchdog
+workaround deployed. No automatic real-device input or test content creation.
+
+Read-only framebuffer stream (no device screenshot write) showed stock Workspace
+with PLUS CREATION TILE VISIBLE, alongside existing notebook previews. Downloaded
+and Notebooks filter chips were visible too; this is direct evidence that those
+filter selections do not by themselves explain the earlier missing tile.
+Private capture kppmods/.cache/home-quick-notes/kindle-workspace12.png.
+On-device folder creation and book add/move interaction, cloud sync, reboot
+persistence remain for user confirmation; emulator interactions already verified.
+
+Deployment log private .cache/home-quick-notes/kindle-deploy12.log and compact
+status source kindle-status12.json. User unrelated deletion emu-home2.png untouched.
