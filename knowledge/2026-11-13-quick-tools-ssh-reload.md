@@ -7,7 +7,21 @@ New extension `quick-tools` 1.0.0 adds two buttons to the Quick Settings sheet
 panel, authenticated with KOReader's public keys) and **Reload UI** (restarts
 the interface through the runtime's own reload path). Both icons are new SVGs.
 
-Verified on the eink-emulator (Scribe 1, firmware 5.20.1):
+Deployed to the **real Kindle** (Scribe 1, firmware 5.20.1.0.2) on 2026-11-13
+06:18 and re-deployed at 06:22 with the port/host-key fallbacks:
+
+- backup `backups/kindle-backup-20261113-062245.tgz` (+ device-side
+  `/mnt/us/.eink-sdk-backup-20261113-062244`);
+- `kppmod status` after the deploy: KPP alive, `errors 0`,
+  `pending_jobs []`, `quick-tools` evaluated;
+- read-only framebuffer capture (`kppmods/.cache/real-fb2.png`) shows the sheet
+  with **SSH** and **Reload UI** in the last row;
+- the runtime action `ssh-toggle` started the server on **2223** (KOReader's own
+  dropbear owns 2222), `ssh -p 2223 root@<kindle-ip>` with the KOReader key
+  returned `uid=0(root)` / host `kindle`, and the next toggle closed 2223
+  without touching KOReader's 2222.
+
+Earlier emulator run (Scribe 1, firmware 5.20.1) verified:
 
 - both buttons render in the sheet with their custom icons and the extension
   activates with zero native/UI errors (screenshot `kppmods/.cache/h1.png`);
@@ -40,11 +54,10 @@ Two gaps in the visual verification:
 ## Why the KOReader key file is copied instead of used in place
 
 KOReader's SSH plugin ships a patched dropbear whose `-R` option reads
-`settings/SSH/authorized_keys` relative to the KOReader directory. We run the
-stock `/usr/sbin/dropbear`, which takes `-D <dir>` (a directory that holds an
-`authorized_keys` file). Stock dropbear validates the whole directory chain
-before reading the file and refuses group/world-writable paths. Measured on the
-emulator:
+`settings/SSH/authorized_keys` relative to the KOReader directory. We run a
+dropbear with `-D <dir>` (a directory that holds an `authorized_keys` file).
+It validates the whole directory chain before reading the file and refuses
+group/world-writable paths. Measured on the emulator:
 
 ```
 [13632] Failed listening on '2222': Address already in use      (separate test)
@@ -61,6 +74,18 @@ the single source of truth; the copy exists only because of dropbear's
 permission check. A symlink does not help: dropbear reads the target's content
 but the resolved path still fails the writable-path check when the file lives
 on `/mnt/us`.
+
+### Which dropbear binary runs
+
+Stock firmware does not ship one: on the real Kindle `/usr/sbin/dropbear` and
+`/usr/bin/dropbear` do not exist, and the only server is KOReader's
+`/mnt/us/koreader/dropbear` (v2026.92). The extension now tries
+`/usr/sbin/dropbear`, `/usr/bin/dropbear`, `$koreader_root/dropbear` (derived
+from the key path) and finally `PATH`. KOReader's build supports `-D`, so the
+mirror works unchanged. Host key: our own `$state/host_ed25519` when
+`dropbearkey` exists (emulator); otherwise KOReader's
+`settings/SSH/dropbear_ed25519_host_key` (real device, where `dropbearkey` is
+absent); otherwise `-R` with `cwd=$state`.
 
 `dropbear -D` semantics were established empirically: the file must be
 `<dir>/authorized_keys` (not `<dir>/.ssh/authorized_keys`); with the file in a
@@ -88,9 +113,17 @@ Live key refresh: appending a second key to
 made that key work; removing it revoked access. Negative and positive controls
 both observed on the same running server.
 
-Failure paths: port already in use (`start 22`) reports the dropbear error and
-exits 1; no key file anywhere exits 3 with an actionable message; stop is
-idempotent and removes the iptables rules.
+Failure paths: a port already in use now makes the server move to the next free
+port (up to +4) instead of failing; no key file anywhere exits 3 with an
+actionable message; stop is idempotent and removes the iptables rules.
+
+Real-device check (2026-11-13):
+
+```
+kppmod --request action ssh-toggle  -> port-file 2223, 0.0.0.0:2223 LISTEN
+ssh -p 2223 root@<kindle-ip> id -> uid=0(root) / host=kindle
+kppmod --request action ssh-toggle  -> 2223 closed, KOReader's 2222 untouched
+```
 
 ## Reload UI
 
@@ -197,10 +230,14 @@ hit boxes do not line up with the drawn icons in this emulator.
 
 ## Limitations
 
-- Real-Kindle verification was out of scope for this session.
+- Deployed and verified on the real Kindle (5.20.1.0.2) and the emulator (5.20.1).
+  The sheet's touch was exercised only in the emulator; on the device the same
+  actions were driven through `kppmod --request action` (identical script and
+  arguments as the buttons) and the buttons were seen rendered in a read-only
+  framebuffer capture.
 - The on-state icon (`iconOn`) is wired to a 4 s status poll added after the last
-  visual check; the toggle itself is confirmed, the icon swap is not.
-- Port 2222 collides with a USB-network sshd; `sshPort` can be changed in the
-  manifest settings.
+  emulator check; the toggle itself is confirmed, the icon swap is not seen yet.
+- Port 2222 is taken by KOReader's own dropbear on this device; the server
+  auto-moves to the next free port (2223 observed). `sshPort` is the preference.
 - An already authenticated session survives a stop until the client
   disconnects (same tradeoff as KOReader without "force close connections").
