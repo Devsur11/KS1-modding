@@ -64,6 +64,10 @@ cd /mnt/us/koreader && ./dropbear -E -R -m -p <port> -P /tmp/dropbear_koreader.p
   password" option (`-n`).
 - `status`/`stop` read the port from `/proc/<pid>/cmdline`, so a server started
   by KOReader's own menu is recognised and stopped identically.
+- Port choice: `sshPort` (2222) first, then the standard SSH port **22**, then
+  `sshPort + 1` upward. On this device KOReader owns 2222 and 22 is free, so a
+  start would bind 22; the emulator has 22 taken by its management sshd, so it
+  falls through to 2223 there.
 - `stop` is a force stop: `pkill -TERM -P <pid>` for sessions, `TERM` for the
   server, `KILL` after a short grace period, pid file removed, firewall holes
   removed. Both `pkill` and `iptables` exist on this firmware.
@@ -165,10 +169,16 @@ ssh.sh status           -> running 21034 2222        (pid from KOReader's pid fi
 ssh.sh start            -> running 21034 2222        (no-op, same process)
 ssh.sh stop-if-disabled -> no output, rc=0           (not in disabled.json)
 
-# standalone fallback, earlier iteration (no KOReader on the emulator)
-kppmod --request action ssh-toggle  -> port-file 2223, 0.0.0.0:2223 LISTEN
-ssh -p 2223 root@<kindle-ip> id -> uid=0(root) / host=kindle
-kppmod --request action ssh-toggle  -> 2223 closed, KOReader's 2222 untouched
+# port preference with the real state (2222 busy, 22 free)
+port_in_use 2222 -> busy;  port_in_use 22 -> free;  choose_port 2222 -> 22
+
+# a real KOReader dropbear bound to 22 with the KOReader key (separate pid file,
+# KOReader's own 2222 untouched), then removed again
+ssh -p 22 root@<kindle-ip> id -> port22-login-ok as root
+
+# standalone fallback on the emulator (22 busy there -> next free)
+start with 2222 free -> running <pid> 2222
+start with 2222 + 22 busy -> running <pid> 2223   (port file 2223)
 ```
 
 ## Reload UI
@@ -290,5 +300,9 @@ hit boxes do not line up with the drawn icons in this emulator.
 - Stopping sessions is immediate (`pkill -P` + `SIGKILL` after a grace period),
   so an active SSH client is disconnected when the button or a disable stops the
   server.
-- Port 2222 is taken by KOReader's own dropbear on this device; a fresh start
-  moves to the next free port (2223 observed). `sshPort` is the preference.
+- Port choice is `sshPort` (2222) then **22** then `sshPort + 1` upward. On this
+  device KOReader owns 2222 and 22 is free, so the button binds 22 once
+  KOReader's server is stopped; binding 22 with KOReader's dropbear and logging
+  in with the KOReader key was verified with a separate temporary instance.
+  Starting while KOReader's server is already up is a no-op, so the switch from
+  2222 to 22 happens on the next real start.
