@@ -3,23 +3,35 @@
 ## Result and scope
 
 New extension `quick-tools` 1.0.0 adds two buttons to the Quick Settings sheet
-(the swipe-down menu): **SSH** (key-only dropbear server toggled from the
-panel, authenticated with KOReader's public keys) and **Reload UI** (restarts
-the interface through the runtime's own reload path). Both icons are new SVGs.
+(the swipe-down menu): **SSH** and **Reload UI**, both with circled glyphs in
+the Kindle widget style (inverted/filled while active).
+
+The SSH button controls **KOReader's own SSH server**: same binary
+(`/mnt/us/koreader/dropbear`), same keys (`settings/SSH/authorized_keys`), same
+host keys and the same pid file (`/tmp/dropbear_koreader.pid`), key-only (`-s`).
+Starting or stopping from either the button or KOReader's menu is visible to the
+other. Disabling the extension force-stops the server (sessions included); a
+plain UI reload does not.
 
 Deployed to the **real Kindle** (Scribe 1, firmware 5.20.1.0.2) on 2026-11-13
-06:18 and re-deployed at 06:22 with the port/host-key fallbacks:
+(06:18, 06:22, 06:35, 06:38; latest backup
+`backups/kindle-backup-20261113-063851.tgz`):
 
-- backup `backups/kindle-backup-20261113-062245.tgz` (+ device-side
-  `/mnt/us/.eink-sdk-backup-20261113-062244`);
-- `kppmod status` after the deploy: KPP alive, `errors 0`,
-  `pending_jobs []`, `quick-tools` evaluated;
-- read-only framebuffer capture (`kppmods/.cache/real-fb2.png`) shows the sheet
-  with **SSH** and **Reload UI** in the last row;
-- the runtime action `ssh-toggle` started the server on **2223** (KOReader's own
-  dropbear owns 2222), `ssh -p 2223 root@<kindle-ip>` with the KOReader key
-  returned `uid=0(root)` / host `kindle`, and the next toggle closed 2223
-  without touching KOReader's 2222.
+- `kppmod status`: KPP alive, `errors 0`, `pending_jobs []`,
+  `quick-tools` evaluated;
+- `ssh.sh status` reports KOReader's live server: `running 21034 2222` (the pid
+  file is KOReader's), and `start` returns the same line without touching it;
+- `stop-if-disabled` is a no-op while `quick-tools` is not in `disabled.json`
+  (server keeps running);
+- read-only framebuffer capture (`kppmods/.cache/real-icons2.png`) shows the
+  final icons: SSH as a **filled** circle with a white terminal (server on),
+  Reload UI as an outlined circle with a circular arrow, matching the stock
+  Lock Rotation / Sync / All Settings style.
+
+Not exercised on the device: stopping the live KOReader server, because the
+deploy connection itself runs through it (the same script's force-stop path was
+verified on the emulator). Starting a second server on a free port was verified
+in the previous iteration (2223 while KOReader kept 2222).
 
 Earlier emulator run (Scribe 1, firmware 5.20.1) verified:
 
@@ -28,30 +40,61 @@ Earlier emulator run (Scribe 1, firmware 5.20.1) verified:
 - tapping **SSH** in the sheet started the server (`running 16859 2222`,
   `0.0.0.0:2222 LISTEN`) and tapping it again stopped it (port closed,
   `stopped`); the sheet closed after each tap as designed;
-- the SSH server starts and stops with the same script the button uses, serves
-  key-only logins from KOReader's key file, follows edits to that file, closes
-  the port and firewall rules on stop, and rejects wrong keys and password auth;
-- the manifest actions run through the runtime, and `ssh-toggle` opened the
-  port, accepted a login with the KOReader key (`uid=0(root)`) and closed it
-  again on the next toggle;
-- the `reload-ui` action restarted KPP (pid 11267 -> 13629, all 17 extension
+- key-only logins from KOReader's key file, live key refresh, wrong-key and
+  password rejection, firewall add/remove on start/stop;
+- `stop-if-disabled` force-stopped a running server once `quick-tools` was put
+  in `disabled.json`, and did nothing without that entry;
+- the `reload-ui` action restarted KPP (pid 11267 -> 13629, all extension
   scripts re-evaluated).
 
-Two gaps in the visual verification:
+One emulator quirk: the grid cell's touch box sits lower than its icon (taps at
+the icon centre do nothing, just below the label works). Stock buttons behave
+the same way, so it is the emulator's coordinate mapping.
 
-1. **Tap position.** In this emulator the grid cell's touch box sits lower than
-   its icon: taps at the icon centre (y≈600) did nothing, while (933,700) just
-   below the label worked. Both new buttons and the stock ones behave the same
-   way, so this is the emulator's coordinate mapping, not the extension.
-2. **On-state icon.** The panel showed the "off" icon while the server was
-   running because the state poll only ran while the sheet was mounted and the
-   panel rendered before the first poll finished. `main.js` now also polls every
-   4 s from activation, so the cached state (and therefore `iconOn`) is fresh
-   when the sheet opens. That change is not visually confirmed: the emulator
-   went into its flower screensaver and then failed to evaluate the UI scripts
-   again after the last deploy. The toggle behaviour itself is confirmed.
+## Managing KOReader's server
 
-## Why the KOReader key file is copied instead of used in place
+```
+cd /mnt/us/koreader && ./dropbear -E -R -m -p <port> -P /tmp/dropbear_koreader.pid -s
+```
+
+- `-R` makes dropbear use/create `settings/SSH/dropbear_*_host_key`, so the
+  device keeps KOReader's SSH identity; authorized_keys is the relative
+  `settings/SSH/authorized_keys` that KOReader's patch reads.
+- `-s` forces key-only, even if KOReader's menu last used its "login without
+  password" option (`-n`).
+- `status`/`stop` read the port from `/proc/<pid>/cmdline`, so a server started
+  by KOReader's own menu is recognised and stopped identically.
+- `stop` is a force stop: `pkill -TERM -P <pid>` for sessions, `TERM` for the
+  server, `KILL` after a short grace period, pid file removed, firewall holes
+  removed. Both `pkill` and `iptables` exist on this firmware.
+
+### Force stop when the extension is disabled
+
+`main.js` calls `ssh.sh stop-if-disabled` from `onDispose`. The script only acts
+when `quick-tools` appears in `/var/local/kppmods/state/disabled.json`, and it
+re-runs the stop detached (`setsid`) because the runtime tears down the
+extension's commands right after dispose. A UI reload keeps the server up
+because `disabled.json` is unchanged.
+
+## Icons
+
+`ssh-off.svg` (outline circle + terminal), `ssh-on.svg` (filled circle + white
+terminal), `reload.svg` (outline circle + circular arrow). The active variant is
+selected through `iconOn`.
+
+Bug found while testing: `iconOn` was **not** qualified with the package id by
+the host (only `icon` was), so `resolveIconSource('ssh-on')` returned undefined
+and the button rendered without any icon while the server was on. Fixed in
+`ui/host/contributions.js` (qualify `iconOn` the same way as `icon`).
+
+## Fallback: no KOReader installed
+
+If `<koreader>/dropbear` is missing (the emulator), the script falls back to a
+standalone server: system dropbear, KOReader's key file mirrored into
+`/dev/quick-tools-ssh/` (root-owned `0700`), own host key. This is where the
+`-D`/permission findings below apply.
+
+## Why the mirror is needed in the fallback
 
 KOReader's SSH plugin ships a patched dropbear whose `-R` option reads
 `settings/SSH/authorized_keys` relative to the KOReader directory. We run a
@@ -75,17 +118,14 @@ permission check. A symlink does not help: dropbear reads the target's content
 but the resolved path still fails the writable-path check when the file lives
 on `/mnt/us`.
 
-### Which dropbear binary runs
+### Which dropbear binary runs (fallback mode)
 
 Stock firmware does not ship one: on the real Kindle `/usr/sbin/dropbear` and
 `/usr/bin/dropbear` do not exist, and the only server is KOReader's
-`/mnt/us/koreader/dropbear` (v2026.92). The extension now tries
-`/usr/sbin/dropbear`, `/usr/bin/dropbear`, `$koreader_root/dropbear` (derived
-from the key path) and finally `PATH`. KOReader's build supports `-D`, so the
-mirror works unchanged. Host key: our own `$state/host_ed25519` when
-`dropbearkey` exists (emulator); otherwise KOReader's
-`settings/SSH/dropbear_ed25519_host_key` (real device, where `dropbearkey` is
-absent); otherwise `-R` with `cwd=$state`.
+`/mnt/us/koreader/dropbear` (v2026.92). KOReader mode always uses that binary;
+the fallback mode tries `/usr/sbin/dropbear`, `/usr/bin/dropbear` and `PATH`,
+and uses our own `$state/host_ed25519` when `dropbearkey` exists (emulator) or
+`-R` with `cwd=$state` otherwise.
 
 `dropbear -D` semantics were established empirically: the file must be
 `<dir>/authorized_keys` (not `<dir>/.ssh/authorized_keys`); with the file in a
@@ -117,9 +157,15 @@ Failure paths: a port already in use now makes the server move to the next free
 port (up to +4) instead of failing; no key file anywhere exits 3 with an
 actionable message; stop is idempotent and removes the iptables rules.
 
-Real-device check (2026-11-13):
+Real-device checks (2026-11-13):
 
 ```
+# KOReader-managed mode (its server was running on 2222)
+ssh.sh status           -> running 21034 2222        (pid from KOReader's pid file)
+ssh.sh start            -> running 21034 2222        (no-op, same process)
+ssh.sh stop-if-disabled -> no output, rc=0           (not in disabled.json)
+
+# standalone fallback, earlier iteration (no KOReader on the emulator)
 kppmod --request action ssh-toggle  -> port-file 2223, 0.0.0.0:2223 LISTEN
 ssh -p 2223 root@<kindle-ip> id -> uid=0(root) / host=kindle
 kppmod --request action ssh-toggle  -> 2223 closed, KOReader's 2222 untouched
@@ -171,9 +217,12 @@ rest of the stack; the full reload is what this button uses.
 - `kppmods/release.json`: `quick-tools` added to the extension list.
 - `kppmods/ui/adapters/quick-settings.js`: extension widgets are appended to the
   Quick Settings grid.
+- `kppmods/ui/host/contributions.js`: `iconOn` is now qualified with the package
+  id like `icon` (icon-swap fix).
 
-Runtime state on the device: `/dev/quick-tools-ssh` (mirror + pidfile, tmpfs),
-`/var/local/kppmods/quick-tools` (host key, logs, optional fallback keys).
+Runtime state: `/tmp/dropbear_koreader.pid` (KOReader's pid file, shared),
+`/dev/quick-tools-ssh` (fallback mirror + pidfile, tmpfs),
+`/var/local/kppmods/quick-tools` (logs, port, fallback host key/keys).
 
 ## Reproduce
 
@@ -231,13 +280,15 @@ hit boxes do not line up with the drawn icons in this emulator.
 ## Limitations
 
 - Deployed and verified on the real Kindle (5.20.1.0.2) and the emulator (5.20.1).
-  The sheet's touch was exercised only in the emulator; on the device the same
-  actions were driven through `kppmod --request action` (identical script and
-  arguments as the buttons) and the buttons were seen rendered in a read-only
-  framebuffer capture.
-- The on-state icon (`iconOn`) is wired to a 4 s status poll added after the last
-  emulator check; the toggle itself is confirmed, the icon swap is not seen yet.
-- Port 2222 is taken by KOReader's own dropbear on this device; the server
-  auto-moves to the next free port (2223 observed). `sshPort` is the preference.
-- An already authenticated session survives a stop until the client
-  disconnects (same tradeoff as KOReader without "force close connections").
+  The sheet's touch was exercised only in the emulator; on the device the actions
+  were driven through `kppmod --request action` (identical script and arguments
+  as the buttons) and the icons were verified from read-only framebuffer
+  captures.
+- Stopping the live KOReader server on the device was not exercised because the
+  deploy connection runs through it; the same force-stop path was verified on
+  the emulator.
+- Stopping sessions is immediate (`pkill -P` + `SIGKILL` after a grace period),
+  so an active SSH client is disconnected when the button or a disable stops the
+  server.
+- Port 2222 is taken by KOReader's own dropbear on this device; a fresh start
+  moves to the next free port (2223 observed). `sshPort` is the preference.
