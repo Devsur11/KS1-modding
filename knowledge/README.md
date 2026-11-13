@@ -6,6 +6,16 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-11-13: Quick tools — SSH toggle and Reload UI](2026-11-13-quick-tools-ssh-reload.md)
+  — new `quick-tools` extension adds two Quick Settings buttons with custom
+  icons: a key-only dropbear server authenticated from KOReader's
+  `settings/SSH/authorized_keys` (mirrored to tmpfs because dropbear rejects
+  world-writable paths) and a UI reload through `kppmod reload`. Emulator: both
+  buttons render, a UI tap starts and stops the server, SSH login with the
+  KOReader key works, and the reload restarts KPP; zero extension errors.
+  Records the dropbear `-D` permission rules, the broken development session
+  and stalled-boot recoveries, and the emulator's touch-offset quirk.
+
 - [2026-11-12: Hide all Amazon Home book ads](2026-11-12-hide-home-ads.md) —
   `hide-home-ads` hides template 18/5/13 recommendation rows and the rest of
   the merchandising cards, removes the feed scrollbar and stock Back to top, and
