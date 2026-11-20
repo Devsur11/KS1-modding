@@ -233,3 +233,43 @@ activate/start. Current runtime remains enabled at1.0.4. User requested stop of
 clicks; no rollback was performed. Unrelated emu-home2.png deletion preserved.
 
 Correction code commit: 1008ae5 (supersedes cbcaa0b for More placement/style).
+
+## User-confirmed wrong action; local press fix only
+
+User confirmed that **pressing the KPM row opens Your Lists**, and reported the
+blind follow-on taps almost purchased an expensive book. This establishes a real
+navigation defect in deployed1.0.4; do not dismiss it as uncertain coordinates.
+The exact stock/runtime reason that the old action survived remains unresolved.
+No claim is made that the local synthetic fixture reproduces that internal cause.
+
+Acknowledged the mistake and account risk. User's stop instruction remains in
+force. **No SSH, device inspection, taps, navigation, deployment or cleanup was
+performed in this follow-up.** Local edits/build/tests only. No further permission
+was inferred from the bug report. The user's one-action-then-inspect instruction
+was added to workspace AGENTS.md; never batch blind menu transitions again.
+
+The prior test only invoked the new wrapper's onNavigateFromMenu prop, bypassing
+the actual returned button's onPress; therefore it could pass while the real
+press still opened Lists. Added a fixture whose stock renderer returns a captured
+Lists action and old label. The strengthened test presses the rendered button
+and failed on1.0.4 (KPM must never invoke the cloned stock action). This proves
+the test gap and reproduces the user-visible failure class locally, not a full
+live-renderer reproduction.
+
+Source1.0.5 explicitly replaces the returned stock button's onPress with a
+KPM-only navigation callback, testID with kppmods.package-manager, and accessible
+label with the literal title. Preserves stock row text style, divider and arrow.
+Guards the expected onPress shape; retained action becomes inert after disposal.
+Regression now presses this actual returned button, checks no stock Lists action,
+correct manager URI, unique native ID and inert handler after disposal. Tests,
+ESLint, formatting and staging pass. Staged candidate:
+kppmods/.cache/kpm/staged-press-fix/. **Not deployed, not device-verified.**
+Deployed device remains1.0.4 with the known bug; do not claim it is fixed there.
+
+Before any future deployment obtain fresh explicit permission. Before any future
+UI verification obtain permission to resume clicks. Perform exactly one intended
+action, capture and inspect its result, and continue only after confirming the
+expected page. If Lists/store opens, stop with no follow-on inputs. Actual package
+mutations still require their own authorization and backup; none were tested.
+
+Local press-fix code commit: 8e1e828. Not deployed.

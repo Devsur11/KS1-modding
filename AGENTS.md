@@ -24,6 +24,13 @@ For UI fixes, verify the visible screen, not just clean runtime status. Screensh
 already on the device and read-only framebuffer copies can be inspected without
 creating files on the Kindle. See `knowledge/2026-11-11-hide-kindle-plus.md`.
 
+For every Kindle UI click/navigation, inspect the resulting screen before issuing
+another UI action. Never batch assumed menu transitions or reuse coordinates
+across unverified screens. If the wrong screen opens, stop and diagnose; do not
+continue clicking. Do not interact with shopping/purchase controls. A user stop
+instruction remains in force until fresh explicit permission. This follows the
+user's 2026-11-20 instruction after the defective KPM entry opened Your Lists.
+
 ## Device write permission
 
 Ask the user for explicit permission before every write operation on the Kindle.
