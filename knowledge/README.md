@@ -10,9 +10,10 @@ evidence changes a diagnosis or a fix is verified.
   — new More entry with package browsing/search, install/removal, Upstart launch,
   repository management, local install and upgrades. KPM0.2.4 source/device schema
   researched; deployed1.0.4 has a user-confirmed bug opening Your Lists. User
-  stopped clicks. Local1.0.5 replaces the rendered press handler/ID and passes
-  stronger regression checks; not deployed or device-verified. Visual style alone
-  is insufficient. One click then inspect is now required in AGENTS.md.
+  stopped clicks. Deployed1.0.5 replaces the rendered press handler/ID and passes
+  stronger local regressions, checksum and runtime checks. No UI input during
+  this deployment; user click-through confirmation pending. One click then
+  inspect is now required in AGENTS.md.
 
 - [2026-11-20: Hide Recently added close button](2026-11-20-hide-recently-added-close.md)
   — companion extension requires Kindle upgrader; hides only the stock widget's

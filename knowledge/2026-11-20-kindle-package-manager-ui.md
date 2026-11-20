@@ -273,3 +273,33 @@ expected page. If Lists/store opens, stop with no follow-on inputs. Actual packa
 mutations still require their own authorization and backup; none were tested.
 
 Local press-fix code commit: 8e1e828. Not deployed.
+
+## Fresh authorized1.0.5 deployment
+
+User subsequently said **deploy**. Backed up and installed the already-built1.0.5
+candidate, code8e1e828, main.js and manifest.json only; activated/reloaded runtime.
+No core/native/toolkit changes, no enablement toggles, no KPM package commands.
+Helper `.cache/kpm/deploy-press-fix.sh`; timestamp20261120-203154.
+
+Fresh PC backup: `backups/kindle-kpm-ui-correction-20261120-203154.tgz`; tar listing
+validated in `.cache/kpm/press-fix-backup-list.txt`. Fresh device backup:
+`/mnt/us/.eink-sdk-backup-kpm-ui-20261120-203154`, extension+links+state. This backs
+up the known-defective1.0.4 and is NOT a proven functional fallback. Pre-install
+201007 backup remains the reference for reverting the entire KPM UI addition.
+Upload folder `/tmp/kppmods-kpm-ui-20261120-203154` remains temporary.
+
+Local regression passed before deployment. Installed manifest confirms1.0.5;
+main.js SHA256 matches staged candidate:
+bc4ef49bfba84596ec8962f31a3fca2dbb67a22c36e570122c38108c373bdc2a.
+After reload: enabled+available, script evaluated, ui:ready, no ui:error in event
+snapshot, native errors0 in both hosts, pending_jobs=[], operation_pending=false.
+Read-only outputs in `.cache/kpm/press-fix-{list,state,status}.json`.
+
+**No clicks, navigation, screenshot helpers or other automated UI input were
+performed during this deployment.** Initial commentary planned careful single
+steps; then explicitly kept verification read-only and left the test tap to the
+user given the prior stop/misnavigation. Actual More click behavior remains
+unverified on1.0.5. Do not claim the user-confirmed wrong-route bug is resolved
+on-device until the user confirms or authorizes a controlled UI check. Remaining
+KPM function limits above still apply. Runtime README was not refreshed (only
+main/manifest deployed); source README records the current validation boundary.
