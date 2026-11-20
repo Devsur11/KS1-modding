@@ -1,5 +1,8 @@
 # 2026-11-20: Browser downloads without the extension allowlist
 
+**Current version: Browser unlocked 1.1.0.** The follow-up below supersedes the
+original dedicated-launcher behavior. Still local only, not device verified.
+
 ## Request and observed evidence
 
 User requested a kppmods extension that lets the web browser download all file
@@ -97,3 +100,50 @@ Inspect the visible screen after each authorized navigation action.
 Rollback: close extension-owned browser, disable/remove the extension and apply
 with explicit permission. The memory patch dies with the process. Reboot clears
 the transient job and RAM patch; no stock executable restoration is needed.
+
+## Follow-up: Browser unlocked and existing More button
+
+User requested renaming the extension to **Browser unlocked** and replacing the
+existing **More → Web browser** button action with the patched launcher.
+Implemented in nested `kppmods` commit **e13eb7b**, version **1.1.0**.
+The package ID/directory `browser-downloads` remains stable; visible extension,
+settings and launcher names now use Browser unlocked.
+
+Read-only real-device executable strings confirmed the stock resource key
+`chrome.header.overflow.menu.browser`. Previously cached More/row disassembly
+confirms `MoreMenuItem` creates a native button whose onPress calls
+`onNavigateFromMenu(item)`, and whose testID is the item ID. No navigation or
+device writes occurred during this follow-up.
+
+`more.js` wraps the stock More view's returned tree, matches exactly that resource
+key, and replaces the browser row's actual native onPress plus outer dispatch
+callbacks. It retains stock text, ID, enabled state, position and styling, skips
+disabled rows, and never mutates cached menu objects. Other rows are unchanged;
+no second More entry is added. Repeated presses share the pending launch command.
+Failures show a footer-hidden error route instead of falling back to an
+unpatched browser. Disposal makes retained handlers forward to stock behavior;
+later errors from cancelled commands do not navigate after disposal.
+
+Settings open/close controls remain available. Other browser entry points (e.g.
+links inside books) are outside this More-only hook. An already running browser
+still needs closing first. Device launch integration remains unverified.
+
+Validation:
+
+```powershell
+cd kppmods
+node tools/check-browser-unlocked.cjs
+node node_modules/prettier/bin/prettier.cjs --check extensions/browser-downloads/main.jsx extensions/browser-downloads/more.js extensions/browser-downloads/manifest.json tools/check-browser-unlocked.cjs
+git diff --check
+```
+
+The regression executes the stock row-shaped native press handler and verifies
+that only unlocked launch runs, stock title/ID/style survive, disabled/non-browser
+rows are unchanged, retained handlers revert after disposal, and KPM's real
+More-entry hook works in both load orders. The initial test incorrectly required
+prototype function identity after removing composed wrappers; it was corrected
+to assert restored behavior and untouched returned stock tree. A wrapper retained
+inside another extension's saved chain is intentionally inert after disposal.
+All final checks passed. The local Bootlin/Node24 build and staging command above
+was rerun successfully; ABI and GLIBC remain as recorded. No new backup or
+deployment authorization has been given.
