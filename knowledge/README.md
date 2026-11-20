@@ -8,7 +8,8 @@ evidence changes a diagnosis or a fix is verified.
 
 - [2026-11-20: Hide Recently added close button](2026-11-20-hide-recently-added-close.md)
   — companion extension requires Kindle upgrader; hides only the stock widget's
-  close control. Local behavior checks and kindlehf build passed; not deployed.
+  close control. Corrected render-tree filter built and deployed; real-device
+  framebuffer confirms widget remains visible with its x removed.
 
 - [2026-11-13: Quick tools — SSH toggle and Reload UI](2026-11-13-quick-tools-ssh-reload.md)
   — new `quick-tools` extension adds two Quick Settings buttons with custom

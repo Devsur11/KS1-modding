@@ -85,3 +85,67 @@ not a substitute for a fresh backup before deployment.
 Rollback after deployment: disable this extension and apply/reload with explicit
 permission. Restore the newly recorded payload backup if needed; no rollback
 was needed locally. Firmware updates may change the stock export or testID.
+
+## Authorized real-device deployment and correction
+
+User explicitly replied `deploy` after being asked for backup, deployment,
+enablement and reload permission. Targeted install preserved every pre-existing
+package and enablement state. Installed only rebuilt kppmod and the new package;
+appended its directory/file links to the existing manifest, activated and started
+the runtime, then explicitly enabled the package.
+
+Initial backup: `backups/kindle-recent-close-20261120-190108.tgz` (tar listing
+validated), and device `/mnt/us/.eink-sdk-backup-recent-close-20261120-190108`
+(old core, links manifest and state). PC archive also includes all existing
+kppmods libraries/packages and state. Actual runtime firmware reports5.20.1.0.2;
+SSH target/port/key stayed unchanged.
+
+**Initial implementation failed visible verification.** Discovery found1304,
+extension script evaluated, native errors0, no pending jobs, only ui:ready;
+nevertheless read-only framebuffer `kppmods/.cache/recent-close/after.png` clearly
+showed the x. Exporting a replacement HomeIconButton did not intercept the live
+widget. Cached imports/captured references are a likely explanation, not separately
+proven. Do not claim the first commit094727c fixes the real screen.
+
+Correction code commit `ea3ccbf` replaces that strategy: discover the RecentlyAdded
+function via `homeapp.RecentlyAdded.close.button`, `RecentAddedGridItem` and
+`recentlyAddedAssets` (unique cached module1321). Call the original widget function
+unconditionally to preserve hooks, then filter its returned React elements for
+the exact close testID, cloning only changed ancestors. No child component is
+invoked by the filter. Removed the unused homeIconButton signature. New tests
+use real React elements, prove original tree immutability, preserved siblings,
+unchanged-tree identity, null passthrough and lifecycle ownership. Checks, lint,
+existing Home regressions and rebuilt kindlehf payload passed.
+
+Before correction deployment: new PC archive
+`backups/kindle-recent-close-correction-20261120-190428.tgz` (listing validated),
+device `/mnt/us/.eink-sdk-backup-recent-close-20261120-190428` (first-attempt core
+and extension). This correction backup is **not** a known-good rollback; use the
+190108 backup to recover the pre-install state. Corrected core and main.js copied
+only; existing manifest links and enablement retained; activation/reload requested.
+Final verification is recorded below once observed.
+
+### Final result: visually verified
+
+The first correction framebuffer was the transient blank reload screen. A second
+read-only framebuffer capture, `.cache/recent-close/settled.png`, shows stock Home
+with Quick notes, Jump back in and Recently added, all existing content and footer
+intact; **the Recently added x is absent**. No device-side screenshot was created.
+The corrected state resolves `homeRecentlyAdded:1321`, reports pending=false,
+pending_jobs=[], native errors0 in KPP and statusbar, ui:ready and no ui:error.
+Every pre-existing package remains installed with the same enablement setting.
+The companion is enabled with the existing Upgrader1.2.0 dependency retained.
+
+Local reproduction helpers (ignored) are `.cache/recent-close/deploy.sh` and
+`correct-deploy.sh`; status/list/state snapshots and framebuffer artifacts are
+there too. Remote upload staging directories `/tmp/kppmods-recent-close-20261120-190108`
+and `/tmp/kppmods-recent-close-20261120-190428` remain temporary deployment artifacts.
+No reboot or disable/re-enable device test was performed; lifecycle restoration
+was checked locally. Payload README on device describes the initial strategy;
+source README was corrected after install (no behavior impact).
+
+Rollback to original deployment state: with permission, disable companion/apply
+and restore pre-install core and manifest from the190108 device backup; original
+state and full package payload are also in the190108 PC archive. Activate/start
+after restoring as appropriate. The corrected code is `ea3ccbf`; initial code
+`094727c` is superseded and should not be deployed.
