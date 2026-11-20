@@ -133,3 +133,103 @@ Code commit: `cbcaa0b` in nested kppmods repository. Final checks passed, staged
 payload in `kppmods/.cache/kpm/staged-final/` (ignored), shell source has no CRLF
 bytes. No native rebuild required. Unrelated deleted `emu-home2.png` remains
 untouched.
+
+## Authorized deployment and More-row correction
+
+User answered **Yes** to fresh backup, deployment, enablement and reload. Also
+asked why PC access was used; explained local source/build/tests and attempted
+Firefox workbench preview. No PC UI automation was used during this deployment.
+
+Initial deployment helper `.cache/kpm/deploy.sh` installed only new extension,
+appended recursive directory/file entries to existing SDK links, activated,
+started runtime and enabled package. No core/native/toolkit replacement. Initial
+PC backup `backups/kindle-kpm-ui-20261120-201007.tgz`, listing validated, contains
+framework libraries/packages, links and state. Device backup
+`/mnt/us/.eink-sdk-backup-kpm-ui-20261120-201007` has original links and state.
+Use this pre-install backup for rollback. All pre-existing enabled states
+compared equal after initial installation.
+
+**Initial placement was wrong.** The framework menuItems API is the three-dot
+context menu, not the footer More page. Direct appmgrd URI to KPM displayed the
+real indexed package list (`.cache/kpm/page.png`), but a More framebuffer showed
+only stock rows. Do not cite that original implementation as correct placement.
+
+Corrective deployments each received a fresh local archive and device backup:
+
+- `backups/kindle-kpm-ui-correction-20261120-201454.tgz` and
+  `/mnt/us/.eink-sdk-backup-kpm-ui-20261120-201454`: before1.0.1; wrapper prepended
+  a boxed button and retained StockMore. Actual screenshot centered/shrank stock
+  rows. This was an intermediate failed appearance, not a final fix.
+- `backups/kindle-kpm-ui-correction-20261120-201641.tgz` and matching device
+  backup: before1.0.2 explicit full-width wrapper. User requested the entry look
+  like every other option. Superseded. Helper printed successful deploy then
+  errored on an extra CR-only line; runtime/status confirmed deployment completed.
+- `backups/kindle-kpm-ui-correction-20261120-202106.tgz` and matching device
+  backup: before1.0.3 stock row reuse. Appearance matched, but title rendered as
+  Your Lists (`more-stock-row.png`). Stock item.label is a resource key, not a
+  literal. Exact missing-key fallback behavior was not separately established.
+- `backups/kindle-kpm-ui-correction-20261120-202354.tgz` and matching device
+  backup: before1.0.4. Final runtime title/style screenshot
+  `.cache/kpm/more-verified.png` shows **Kindle package manager** below Legal,
+  same full-width row, bold text, divider and right chevron as all stock options.
+
+Intermediate device backups have extension, links and state; correction archives
+include these paths too. These contain superseded variants, not pre-install state.
+Staging/upload dirs remain `/tmp/kppmods-kpm-ui-TIMESTAMP`; original and correction
+scripts/timestamps/status JSON live only in ignored `.cache/kpm/`.
+
+Final strategy uses `extension.module('views').KPPViews.KPP_MORE.component` to
+guard the stock More class prototype render/renderItems shape. Patches render
+output, preserving stock cachedMoreView/state and every original row. Clones
+the actual divider and renders the stock row function with its valid resource
+key, replacing only the returned title Text content. Stock arrow, styles and
+layout remain. Only KPM manager route is registered; no More view replacement,
+footer addition or context-menu item. Cleanup restores only owned method and
+retained wrappers become transparent. Local tests exercise real React trees,
+preserved stock rows/style/arrow/cache identity, no duplication and lifecycle
+ownership. Inputs now have explicit visible border and64dp height.
+
+REA skill was read/applied for cached shipped-code investigation. Tools absent;
+`rea doctor --client codex --json` again reported config_drift. No registration
+repair attempted. Ordinary Python/hermes disassembly tools found cached views
+module953 / More1477 / MoreMenuItem1478, MoreView class functions15027–15052,
+stock row15055. These are local ordinary-tool observations, not REA Evidence IDs;
+implementation uses existing semantic views discovery, no hardcoded numeric IDs.
+Disassembly remains private in `.cache/kpm/more-module.hasm` and row counterpart.
+
+## Verification stopped at user's request
+
+A Bootlin-built XTest helper from existing private x-tap.c was uploaded to
+`/tmp/kpm-ui-tap` to support the authorized visual deployment check. This is not
+extension payload. It remains temporary; **do not remove it or do other device
+writes after the stop without permission**. No screenshot files created on device;
+framebuffer streamed to PC and decoded there (8bpp1872x4960, crop1860x2480).
+
+**Do not claim click-through success.** After visually verifying the final More
+row, a batched XTest click sequence intended to open KPM and inspect its sections
+actually opened **Your Lists**, followed by unintended navigation inside Lists.
+The captures named `opened-from-more`, `installed-verified`,
+`repositories-verified`, `tools-verified` show Lists, **not KPM**; their names are
+misleading and are not proof of the named screens. The first result should have
+been inspected before any further clicks. Coordinate mapping is uncalibrated;
+whether this was coordinate targeting or handler behavior is unresolved. Do not
+reuse `.cache/kpm/verify-views.sh` or claim a root cause without evidence.
+
+User said **YOU OPENED LIST MENU< STOP CLICKING**. Immediately stopped all device
+interaction, acknowledged mistake and apologized. No further device inspection,
+navigation, cleanup, reload or taps after that instruction. Only local code
+documentation/commits were finalized. Never repeat blind batched UI inputs.
+
+Last status saved before stop: native errors0, operation_pending=false,
+pending_jobs=[], no ui:error. No KPM install/uninstall/add-repo/remove-repo/update/
+upgrade/launch command was executed during deployment verification. Actual
+click-through, Installed/Repositories/Tools screens, search keyboard, confirmation
+flow, launch and package mutations remain unverified. Do not equate clean runtime
+status or the initial direct-URI browse screen with end-to-end success.
+
+Rollback with fresh permission: disable companion/apply, restore original201007
+links/state, remove newly installed extension payload/links as appropriate and
+activate/start. Current runtime remains enabled at1.0.4. User requested stop of
+clicks; no rollback was performed. Unrelated emu-home2.png deletion preserved.
+
+Correction code commit: 1008ae5 (supersedes cbcaa0b for More placement/style).
