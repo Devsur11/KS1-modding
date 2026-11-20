@@ -248,3 +248,90 @@ Failure evidence: `.cache/browser-downloads/launch-error.png` and
 `launch-error-state.json`. The reusable verify helper overwrote its prior
 `post-deploy.png` with this error capture; the original Home image was observed
 earlier but is no longer retained at that cache path. No screenshots committed.
+
+## 1.3.0: stock appmgrd launch with a guarded login hook (deployed, verified)
+
+User report after 1.2.1: tapping More → Web browser / **Open browser** showed
+nothing at all. Read-only inspection found the launcher working as designed but
+the browser invisible:
+
+- `initctl status kppmods-browser-downloads` → `start/running`, three
+  `kindle_browser` processes, `ChromiumBrowser` memory logs every 2 s;
+- `xwininfo -root -tree` contained no browser window, and `/dev/fb0` showed Home;
+- `/usr/bin/browser` starts `/usr/bin/chromium/kindle_browser` with fixed flags
+  and **no URL**, and `appreg.db` launches the app as `/usr/bin/browser -j`.
+
+Root cause: Chromium's Kindle build only creates its window/chrome after AppMgr
+hands it a URL. Binary strings `BrowserActionHandler:::onAppmgrGo: received url
+to load from AppMgr` and `no URL passed from AppMgr`, plus the window title
+`L:A_N:application_PC:TS_ID:com.lab126.browser_WT:true`, show that the visible
+browser is part of the managed app start. Directly spawning Chromium bypasses
+that handshake, so the process runs headless forever. The private Upstart job was
+never able to produce the app-manager launch, even after 1.2.1 fixed its syntax.
+
+Verified working launch (device, 2026-11-20 23:12): as `framework`,
+`lipc-set-prop com.lab126.appmgrd start app://com.lab126.browser` created the
+viewable browser window (`1860x2264+0+216`) and switched KPPMainApp to the
+`KPP-SLATE-BROWSER` view with the stock start page. Issuing the same start while
+running keeps the same pids; `lipc-set-prop com.lab126.appmgrd stop
+com.lab126.browser` closes it (rc 0 also when nothing runs). The `close` property
+does not exist (`lipcErrNoSuchProperty`); `stop` is correct.
+
+Preload path: appmgrd runs the browser as root and the script re-runs itself via
+`su - framework /usr/bin/browser`, a login shell that reads `/etc/profile` and
+`$HOME/.profile` (`HOME=/tmp/framework`; observed `OPKG_CONF_DIR` from the SDK
+env in the browser environment). 1.3.0 installs a marked block in
+`/tmp/framework/.profile`:
+
+- guard on `/proc/$$/cmdline` containing `/usr/bin/browser` (observed login
+  cmdline `-sh /usr/bin/browser`), so other framework logins are untouched;
+- guard on `browser.sh check` (complete browser SHA-256 + native library), so a
+  future build launches unpatched instead of aborting;
+- rewritten by `prepare` on every runtime activation and explicit launch;
+  removed on extension dispose. `/tmp` clears on reboot; activation reinstalls.
+
+Because the hook is on the login rather than on the More button, stock browser
+entry points (for example links inside books) are patched as well. The More hook
+kept its tested row replacement and now calls the same app-manager start. The
+1.2.x "close the current browser first" restriction and the entire Upstart job
+(`setuid`/`setgid`, `/var/run/kppmods-upstart`, `initctl`) are gone.
+
+Code commit: nested `kppmods` **d90612d**, version **1.3.0**. Tests:
+`tools/check-browser-launch.py` replaces `check-browser-job.py` and covers
+idempotent block rewriting, preserved profile content, positive/negative cmdline
+matching, build-hash fallback, exact app-manager start/stop commands and failure
+reporting. `tools/check-browser-unlocked.cjs`, Prettier, `git diff --check`,
+`sh -n` and the Bootlin/Node 24 build passed. Native library unchanged (max GLIBC
+2.34, ARM hard-float).
+
+Observed deployment evidence (2026-11-20 23:26):
+
+- PC backup `backups/kindle-browser-unlocked-1.3.0-20261120-232648.tgz`
+  (installed payload, links, state, old job conf, probe profile) and device
+  backup `/mnt/us/.eink-sdk-backup-browser-unlocked-1.3.0-20261120-232648`.
+- After reload: version 1.3.0 in both installed and runtime manifests, the four
+  payload checksums match, all `errors` are 0, `pending_jobs` empty, the stale
+  job conf is gone (`initctl: Unknown job`).
+- `/tmp/framework/.profile` contains the guarded block with the new runtime path;
+  a simulated browser login exports `LD_PRELOAD`, a plain login does not.
+- `browser.sh start` (runtime root) launched the visible stock browser; the main
+  pid carried `LD_PRELOAD`, `/proc/<pid>/mem` at base+`0x3d6b8` read
+  `00 bf 20 68`, and the library logged "File extension allowlist removed in
+  memory". `browser.sh stop` closed it; `start` reopened it.
+
+Limitations: an actual unsupported-extension download was **not** exercised (it
+writes a file and needs a suitable page); About routing was unchanged and not
+re-clicked. This Kindle reports firmware **5.20.1.0.2** although older notes say
+5.20.0.1; the browser SHA-256/build ID are unchanged, so the patch target and
+guard still apply. The hook requires activation after reboot; if activation is
+skipped, stock launches remain unpatched until it runs. A stale runtime path in
+the hook fails `check` and degrades to an unpatched browser.
+
+Rollback: restore the backups above, remove the preload block from
+`/tmp/framework/.profile` (`browser.sh remove`), and reload the runtime. Closing
+the browser removes the RAM patch; no stock file was changed.
+
+Cached artifacts (not committed): `.cache/browser-downloads/stock-launch.png`
+(stock launch), `deployed.png` (1.3.0 browser), `now.png` (pre-fix Home),
+`step*.sh`, `verify-1.3.0*.sh`, `deploy-1.3.0.sh`.
+
