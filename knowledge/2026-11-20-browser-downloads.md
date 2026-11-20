@@ -1,7 +1,8 @@
 # 2026-11-20: Browser downloads without the extension allowlist
 
-**Current version: Browser unlocked 1.1.0.** The follow-up below supersedes the
-original dedicated-launcher behavior. Still local only, not device verified.
+**Current version: Browser unlocked 1.2.0, deployed.** Follow-ups below supersede
+the original dedicated-launcher behavior. Runtime activation is verified;
+browser launch, About routing and downloads remain interactively unverified.
 
 ## Request and observed evidence
 
@@ -147,3 +148,72 @@ inside another extension's saved chain is intentionally inert after disposal.
 All final checks passed. The local Bootlin/Node24 build and staging command above
 was rerun successfully; ABI and GLIBC remain as recorded. No new backup or
 deployment authorization has been given.
+
+## About notice and authorized deployment
+
+User explicitly said **Deploy**, requested patched information in About Browser,
+then specified the exact text **Fuck amazon - patched**. This authorizes the
+backup/install/enable/reload sequence. It does not revoke the prior stop on UI
+input, so no taps, browser launches or download tests were performed.
+
+Implementation is nested `kppmods` commit **d3fddc3**, version **1.2.0**.
+The About text lives in a footer-hidden extension About Browser page, with a
+Back to browser control and explanation of download behavior. The existing
+patched browser's About action is routed there by a narrow native
+`LipcSetStringProperty` interposer. It only redirects calls to
+`com.lab126.pillow` for `pillowAlert`/`customDialog` containing the exact quoted
+About alert identifiers, and only after the in-memory allowlist patch succeeds.
+Unpatched processes and all other dialogs forward unchanged; if appmgrd refuses
+the route, it falls back to the original About request. This replaces the About
+dialog with our About page, rather than editing stock firmware/localization.
+
+Read-only browser Thumb tracing established the About routine at `0x45a40`:
+context-menu requests use `aboutBrowserAlertForContextMenu` and `pillowAlert`;
+the other About path uses `about_browser_dialog` and `customDialog`.
+Pillow's copied HBC confirms stock About rendering uses its own localized text.
+All copied binaries, catalogs/disassemblies remain in the ignored cache.
+
+Preflight caught and corrected two untested assumptions: the runtime user is
+`framework` but its group is **javausers**, not framework; the imported LIPC
+symbol is **LipcSetStringProperty**, not lowercase. Final library exports the
+actual uppercase symbol. Maximum required GLIBC is now **2.34** (dlsym), still
+within the device ceiling. The final ARM hard-float build and UI compile passed.
+Host-only `tools/check-browser-about.cpp` exercises patched/unpatched About,
+both identifiers, forwarding unrelated dialogs, and fallback on route failure.
+All checks pass, as do More-hook regressions, formatting and diff checks.
+Fedora system g++ built only this host test; Bootlin built the deployed library.
+
+First deployment attempt timed out on its initial read-only list operation,
+before any backup or device write. User then woke the Kindle and replied Done.
+Retry completed with fresh backups:
+
+- PC: `backups/kindle-browser-unlocked-20261120-224004.tgz` (listing validated;
+  existing framework payload, manifests and state).
+- Device: `/mnt/us/.eink-sdk-backup-browser-unlocked-20261120-224004` (links/state;
+  package was absent before deployment).
+
+Reproducible local helpers:
+`kppmods/.cache/browser-downloads/build.sh`, `check-about.sh`, `deploy.sh`,
+`verify.sh`. The deploy helper is first-install only and refuses an existing
+package. It installed only this new extension, appended its SDK links, applied
+links, activated/started runtime and enabled the package. Existing enabled states
+were compared and all preserved.
+
+Read-only post-deploy verification observed:
+
+- Browser unlocked available/enabled at1.2.0; native script evaluation succeeds.
+- No pending jobs, zero native errors, no UI-error events in captured state.
+- All four installed manifest/UI/helper/library checksums match staged payload.
+- Device-side `browser.sh check` reports Supported browser build (read-only).
+- Existing framebuffer copy shows Home and footer intact after reload, captured
+  locally as `.cache/browser-downloads/post-deploy.png` (not committed).
+
+**Not verified:** More-button click, browser launch/Upstart job behavior, About
+page appearance/routing, and actual unsupported-file downloads. Activation and
+checksums alone do not establish these. User interaction or fresh explicit UI/
+test-write permission is needed for that verification.
+
+Rollback with permission: close extension-owned browser if running, disable
+browser-downloads/apply, remove its new payload/links, or restore fresh links/state
+backup. No stock browser or Pillow files were modified. Reboot removes runtime
+job/RAM patch but persistent installed package remains.
