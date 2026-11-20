@@ -6,13 +6,18 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-11-20: KPM UI polish and exact pagination](2026-11-20-kpm-ui-polish.md)
+  — local1.1.0 candidate adds centered cards/controls, badges, clearer navigation,
+  Clear search and exact Page X of N. Tests/build and read-only live counts pass;
+  synthetic standalone preview available. Not deployed; working1.0.5 retained.
+
 - [2026-11-20: Kindle package manager UI](2026-11-20-kindle-package-manager-ui.md)
   — new More entry with package browsing/search, install/removal, Upstart launch,
   repository management, local install and upgrades. KPM0.2.4 source/device schema
   researched; deployed1.0.4 has a user-confirmed bug opening Your Lists. User
   stopped clicks. Deployed1.0.5 replaces the rendered press handler/ID and passes
   stronger local regressions, checksum and runtime checks. No UI input during
-  this deployment; user click-through confirmation pending. One click then
+  this deployment; user subsequently confirmed click-through works. One click then
   inspect is now required in AGENTS.md.
 
 - [2026-11-20: Hide Recently added close button](2026-11-20-hide-recently-added-close.md)

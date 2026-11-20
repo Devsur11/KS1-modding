@@ -303,3 +303,7 @@ unverified on1.0.5. Do not claim the user-confirmed wrong-route bug is resolved
 on-device until the user confirms or authorizes a controlled UI check. Remaining
 KPM function limits above still apply. Runtime README was not refreshed (only
 main/manifest deployed); source README records the current validation boundary.
+
+User subsequently confirmed **OK, it worked**:1.0.5 More-to-KPM navigation now
+user-verified. Further requested UI polish and exact pagination; tracked in
+`2026-11-20-kpm-ui-polish.md`. This does not prove package mutation/launch tests.
