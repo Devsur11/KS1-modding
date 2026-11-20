@@ -6,6 +6,12 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-11-20: Kindle package manager UI](2026-11-20-kindle-package-manager-ui.md)
+  — new More entry with package browsing/search, install/removal, Upstart launch,
+  repository management, local install and upgrades. KPM0.2.4 source/device schema
+  researched; local query/lifecycle/helper checks and staging pass. Not deployed;
+  browser policy blocked visual verification.
+
 - [2026-11-20: Hide Recently added close button](2026-11-20-hide-recently-added-close.md)
   — companion extension requires Kindle upgrader; hides only the stock widget's
   close control. Corrected render-tree filter built and deployed; real-device
