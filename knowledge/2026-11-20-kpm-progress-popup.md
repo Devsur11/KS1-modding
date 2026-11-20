@@ -59,3 +59,35 @@ with permission to roll back. Prior backup references in the polish note apply
 to older versions only. Unrelated emu-home2.png deletion untouched.
 
 Nested code commit: ccf7153.
+
+## Authorized deployment
+
+User explicitly requested deploy. Installed1.2.0 code ccf7153 on2026-11-20,
+backup timestamp20261120-213921. PC backup (tar listing validated):
+backups/kindle-kpm-progress-20261120-213921.tgz. Device backup:
+/mnt/us/.eink-sdk-backup-kpm-ui-20261120-213921, contains previous1.1.1 extension,
+links and state. This is the preferred rollback for this update.
+
+Reproducible targeted script .cache/kpm/deploy-progress-popup.sh, run via WSL
+FedoraLinux-44. Copies bundled main.js, manifest and scripts/progress.sh; adds
+exact file entry to existing kppmods.links only if missing, then activate/start.
+New helper is present in runtime, /usr/bin/tail executable verified. No other
+package/enablement/native/toolkit changes. Upload staging folder
+/tmp/kppmods-kpm-ui-20261120-213921 remains. Runtime README not recopied.
+
+Device/runtime hashes equal staged payload:
+main.js 0cec4bdaa5cece637232084fa05fa83ef62522b151825eebee6443dea6319f3f
+progress.sh d47b3cbb2fc3dcb5a39c4f7d3fdb39f08e545d1e6af6fa8ed07082c80100b292
+
+Final progress-final-status.json: operation_pending=false, pending_jobs=[],
+zero native errors in kppmainapp/statusbar; KPM1.2.0 in active config. Before/after
+list enablement unchanged. Initial transient pending state resolved normally.
+Attempted kppmod state was an unsupported read-only command (no device change);
+status/list used instead. No claim of ui:ready based on that failed command.
+
+Read-only framebuffer .cache/kpm/progress-deployed-screen.png inspected: Home
+visible after reload, stock tabs present. This does not verify KPM pop-up layout,
+live logging or Finish on native screen. No clicks/navigation or KPM operations
+were executed. Interactive verification remains with user under prior stop rule.
+Rollback with explicit permission: restore extension, links and state from fresh
+backup, then activate/start. No rollback needed during deployment.

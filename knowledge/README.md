@@ -7,8 +7,9 @@ evidence changes a diagnosis or a fix is verified.
 ## Index
 
 - [2026-11-20: KPM live operation pop-up](2026-11-20-kpm-progress-popup.md)
-  — local1.2.0 replaces bottom logs with live progress and Finish after completion;
-  search, refresh and launch excluded. Built/tested, not deployed or visually verified.
+  — deployed1.2.0 replaces bottom logs with live progress and Finish after completion;
+  search, refresh and launch excluded. Checksums match, zero native errors; screen
+  on Home after reload, pop-up not interactively verified.
 
 - [2026-11-20: KPM UI polish and exact pagination](2026-11-20-kpm-ui-polish.md)
   — deployed1.1.1 adds centered cards/controls, readable badges, Clear search and
