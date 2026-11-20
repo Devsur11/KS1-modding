@@ -7,9 +7,10 @@ evidence changes a diagnosis or a fix is verified.
 ## Index
 
 - [2026-11-20: KPM UI polish and exact pagination](2026-11-20-kpm-ui-polish.md)
-  — local1.1.0 candidate adds centered cards/controls, badges, clearer navigation,
-  Clear search and exact Page X of N. Tests/build and read-only live counts pass;
-  synthetic standalone preview available. Not deployed; working1.0.5 retained.
+  — deployed1.1.1 adds centered cards/controls, readable badges, Clear search and
+  exact Page X of N. Initial1.1.0 had native layout/text defects; corrected using
+  measured margins and white surfaces. Read-only framebuffer verifies Browse,
+  Installed badge and Page1of2; zero runtime errors. No clicks/navigation.
 
 - [2026-11-20: Kindle package manager UI](2026-11-20-kindle-package-manager-ui.md)
   — new More entry with package browsing/search, install/removal, Upstart launch,

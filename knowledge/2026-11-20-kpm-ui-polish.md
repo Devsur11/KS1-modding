@@ -105,3 +105,76 @@ source imports but runtime consumes bundled main.js only.
 
 Code commit `d456f0d` in nested kppmods. Unrelated emu-home2.png deletion remains
 untouched.
+
+## Authorized deployment, native failures and correction
+
+User replied **deploy**. Installed only bundled main.js and manifest.json, then
+activate/start (same targeted flow), preserving existing packages and enabled
+states. No core/native/toolkit replacement or KPM package operations.
+
+Fresh working1.0.5 backup: `backups/kindle-kpm-ui-correction-20261120-204828.tgz`,
+validated tar listing `.cache/kpm/polish-backup-list.txt`, and device
+`/mnt/us/.eink-sdk-backup-kpm-ui-20261120-204828` (extension+links+state).
+**This is the preferred functional rollback for the polish deployment.** Earlier
+203154 contains broken1.0.4; do not confuse them. Script `.cache/kpm/deploy-polish.sh`.
+Source initial build d456f0d, deployed1.1.0 checksum matched; ui:ready, no ui:error,
+native errors0, pending=false and jobs=[], existing enablement preserved.
+
+**Initial1.1.0 failed native visual verification.** Read-only current framebuffer
+`.cache/kpm/polish-current-screen.png` already showed KPM (no navigation needed).
+User also reported broken elements and incorrect centering. Body/cards centered
+around x867 in an1860px screen (true center930); maxWidth/parent alignment did
+not center as intended in this renderer. Search panel text painted white strips;
+white badge text over its own opaque white text surface disappeared inside the
+dark Installed badge. Per-edge underline colors also rendered as black lines
+under every tab. Exact renderer internals behind these styling behaviors were
+not separately established; observations come from the actual screenshot.
+
+Corrected source1.1.1:
+
+- On ScrollView onLayout, compute a numeric body width=min(860, width-56) and
+  equal numeric horizontal margins=(width-bodyWidth)/2. Avoid relying on the
+  percent-width/maxWidth/alignment combination. Added responsive geometry checks
+  for430/632/930/1033/1600 widths and symmetry/minimum padding constraints.
+- White panels/notices/output surfaces; dark text and dark outline for Installed
+  badge, avoiding white-on-white text blocks. Primary selected tab remains solid
+  black; removed per-edge underline styling completely.
+- Moved input border to an outer View, since the native TextInput did not draw
+  the requested border. Native input remains white with its own text behavior.
+- More handler, route, query/pagination and KPM operations unchanged.
+
+Fresh pre-correction1.1.0 backup:
+`backups/kindle-kpm-ui-correction-20261120-205157.tgz` (tar listing validated),
+device `/mnt/us/.eink-sdk-backup-kpm-ui-20261120-205157` (extension+links+state).
+It preserves the visually defective1.1.0, not the preferred functional rollback.
+Correction script `.cache/kpm/deploy-native-polish-fix.sh`, stage
+`.cache/kpm/staged-native-polish-fix/`. Existing UI deployment authorization and
+the user's request to check/fix the broken screen covered this targeted correction.
+No click, navigation, touch helper, package mutation or unrelated device change.
+Upload folders `/tmp/kppmods-kpm-ui-20261120-{204828,205157}` remain temporary.
+
+### Final visible result
+
+Read-only framebuffer `.cache/kpm/native-polish-corrected.png` inspected: body/cards
+span approximatelyx158–1702, centered at930; heading, tabs, search/input/action
+groups and pager share that center. No white text strips; search field visibly
+outlined. Grimoire's **Installed** badge reads correctly. **11 packages** and
+**Page1of2** visible; Previous disabled and Next visible. This confirms current
+Browse layout only, not page clicks or other sections. Stock footer/book overlay
+remains stock behavior. No device-side screenshot file created.
+
+Final checksum of main.js matches stage:
+4a22a386416c966269cf45ffffb18ad8f77169291deefb110de545249b64025a.
+Final saved `native-polish-final-{status,state,list}.json`: ui:ready, no ui:error,
+native errors0 both hosts, no pending jobs/operation. All pre-correction package
+enablement equal. Local query/press/Pager/geometry regressions, ESLint, formatting
+and staging passed. Source README updated afterward; runtime README not copied
+(behavior payload main/manifest only). Browser preview is synthetic and optional;
+the final evidence is the real framebuffer, not that uninspected HTML preview.
+
+No automated UI inputs during either deployment or visual check. Remaining
+interactive tests stay with the user unless fresh permission is given. Rollback
+with permission: restore main.js/manifest from204828 working1.0.5 backup and
+activate/start. No rollback was needed. Record correction code commit below.
+
+Native correction code commit: 4b33ab8. Local synthetic preview rebuilt from corrected source.
