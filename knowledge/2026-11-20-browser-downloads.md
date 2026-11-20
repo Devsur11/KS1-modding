@@ -1,6 +1,6 @@
 # 2026-11-20: Browser downloads without the extension allowlist
 
-**Current version: Browser unlocked 1.2.0, deployed.** Follow-ups below supersede
+**Device: Browser unlocked 1.2.0, launch broken; local correction: 1.2.1.** Follow-ups below supersede
 the original dedicated-launcher behavior. Runtime activation is verified;
 browser launch, About routing and downloads remain interactively unverified.
 
@@ -217,3 +217,34 @@ Rollback with permission: close extension-owned browser if running, disable
 browser-downloads/apply, remove its new payload/links, or restore fresh links/state
 backup. No stock browser or Pillow files were modified. Reboot removes runtime
 job/RAM patch but persistent installed package remains.
+
+## User-observed launch failure: legacy Upstart (local fix pending deployment)
+
+User clicked the option and asked to inspect the error screen. Read-only
+framebuffer confirms `initctl: Unknown job: kppmods-browser-downloads` on the
+extension's failure route. Runtime command event has exitCode1 with the same
+stderr. The generated job exists but is not registered. `/var/log/messages`
+records `/etc/init/kppmods-browser-downloads.conf:3: Unknown stanza`.
+`initctl version` reports **Upstart0.6.6**. Line3 is `setuid framework`;
+line4 is `setgid javausers`. These stanzas are unsupported by this Upstart.
+This is the observed root cause, not a failed browser memory patch: no browser
+was launched. Earlier clean runtime status did not validate generated job syntax.
+
+Correction **1.2.1**, nested code commit **3a232fe**: remove both unsupported
+stanzas and use stock-style `su framework -c`, setting LD_PRELOAD inside the
+post-switch shell. Add a read-only `job` helper operation to emit generated job
+text for local verification. `tools/check-browser-job.py` checks legacy header
+stanzas/shell syntax and executes a substituted fixture through a fake su that
+clears inherited environment, proving the browser receives the preload after
+the user switch. Test passed, along with More/KPM regression, formatting, diff
+check and Bootlin/Node24 rebuild. Native library unchanged; GLIBC ceiling2.34.
+
+No device writes or UI input were performed during this investigation. The
+correction is staged locally and requires explicit permission for fresh backup,
+deployment and runtime reload. Browser/About/download verification remains
+pending after that. Existing deployment backup remains the rollback reference.
+
+Failure evidence: `.cache/browser-downloads/launch-error.png` and
+`launch-error-state.json`. The reusable verify helper overwrote its prior
+`post-deploy.png` with this error capture; the original Home image was observed
+earlier but is no longer retained at that cache path. No screenshots committed.

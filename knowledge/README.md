@@ -10,8 +10,8 @@ evidence changes a diagnosis or a fix is verified.
   guarded launcher removing Chromium's filename extension allowlist in memory.
   Exact browser digest/build ID checked; ARM hard-float native and UI builds pass.
   deployed1.2.0 replaces More → Web browser and routes About to a patched notice
-  page. Checksums match, zero errors, Home visible after reload. Browser launch,
-  About routing and downloads remain unverified interactively.
+  page. User click exposed Upstart0.6.6 rejecting setuid; local1.2.1 replaces it
+  with su and passes a launcher regression. Correction awaits deployment.
 
 - [2026-11-20: KPM live operation pop-up](2026-11-20-kpm-progress-popup.md)
   — deployed1.2.0 replaces bottom logs with live progress and Finish after completion;
