@@ -6,6 +6,11 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-11-20: Browser downloads](2026-11-20-browser-downloads.md) — built a
+  guarded launcher removing Chromium's filename extension allowlist in memory.
+  Exact browser digest/build ID checked; ARM hard-float native and UI builds pass.
+  Uses a dedicated launch control; no deployment or real-device download test yet.
+
 - [2026-11-20: KPM live operation pop-up](2026-11-20-kpm-progress-popup.md)
   — deployed1.2.0 replaces bottom logs with live progress and Finish after completion;
   search, refresh and launch excluded. Checksums match, zero native errors; screen
