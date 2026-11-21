@@ -16,7 +16,10 @@ evidence changes a diagnosis or a fix is verified.
   window without the AppMgr URL handshake; a guarded `/tmp/framework/.profile`
   hook preloads the patch only for `su - framework /usr/bin/browser`. Device
   verified: visible stock browser window, patched bytes in memory, stop/start,
-  zero runtime errors, backups recorded.
+  zero runtime errors, backups recorded. Deployed1.5.0 restores the stock About
+  pop-up and appends `Fuck amazon - patched` through a gettext preload in the
+  pillow job (RAM overlay, no rootfs writes); verified with xwd captures and the
+  disable/restore cycle.
 
 - [2026-11-20: KPM live operation pop-up](2026-11-20-kpm-progress-popup.md)
   — deployed1.2.0 replaces bottom logs with live progress and Finish after completion;

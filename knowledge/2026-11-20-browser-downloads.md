@@ -335,3 +335,74 @@ Cached artifacts (not committed): `.cache/browser-downloads/stock-launch.png`
 (stock launch), `deployed.png` (1.3.0 browser), `now.png` (pre-fix Home),
 `step*.sh`, `verify-1.3.0*.sh`, `deploy-1.3.0.sh`.
 
+## 1.5.0: stock About pop-up with the added line (deployed, verified)
+
+User asked to drop the extension's own About page and keep the **normal stock
+pop-up with its original text**, appending `Fuck amazon - patched` at the end.
+
+Investigation and failed approaches:
+
+- The browser requests the dialog with an alert id only; the body text is built
+  by Pillow. `customStrings` in that request only substitutes `{matchStr}`
+  placeholders, and `pillow.aboutBrowserAlertText` contains none, so the payload
+  cannot add text. There is no generic "dialog with arbitrary text" LIPC
+  property; `customDialog` selects named dialogs from `DefaultConfiguration`.
+- 1.3.x replaced the dialog with a footer-hidden KPP page; that is what the user
+  wanted removed.
+- `pillowd` (job `pillow`) is a **separate process** from `KPPMainApp`
+  (`kppmainapp`) and renders the alert window. The 1.4.0 gettext hook was
+  declared under `native: {"kppmainapp": ...}`, so it never saw the dialog.
+  `libKPPReactNative` (Thumb) really does call `gettext@plt`, and `App` calls
+  `initI18N('pillow')` (the gettext domain). Moving the preload to the `pillow`
+  job fixes it.
+- The kppmods runtime only publishes job environments for
+  `framework`, `webreader`, `statusbar` and `kppmainapp`; `pillow` is not
+  managed. A manifest `native: {"pillow": ...}` entry is therefore ignored.
+- Temporary experiment: patching `/app/KPPPillow-2.0/locale/en/LC_MESSAGES/pillow.mo`
+  (rootfs) with a locally generated MO and restarting pillowd did append the
+  line (dialog grew from 459 to 545 px). It proved pillowd reads that catalogue,
+  then the stock file was restored (SHA-256 `83ad4fa7...`) and the approach was
+  dropped to avoid rootfs writes.
+- Upstart 0.6.6 `initctl restart pillow` **keeps the old job environment**.
+  Stop then start is required (the kppmods runtime does the same for its jobs).
+- A detached (`setsid`) restart is killed when the action command exits, so the
+  stop/start runs synchronously inside `browser.sh`; pillow is a separate
+  process, so the broker is unaffected.
+
+Final implementation (version 1.5.0, no rootfs writes):
+
+- New `lib/libkppmods-browser-about.so` interposes `gettext`/`ngettext` and
+  returns the stock translation plus `\n\nFuck amazon - patched` only for
+  `pillow.aboutBrowserAlertText`. Results are cached by translated text so the
+  returned pointers stay valid; other strings pass through.
+- `browser.sh prepare` adds a marked `env LD_PRELOAD="...about.so"` to the RAM
+  overlay `/var/run/kppmods-upstart/pillow.conf`, reloads configuration, and
+  stop/starts pillow only when that file changed. `remove` strips the block and
+  does the same. The manifest no longer declares a `native` preload.
+- Commits: `kppmods` **13d3d67**, **9c0508a**, **0817329**.
+
+Observed device evidence (2026-11-21 07:00-07:06):
+
+- `pillowd` maps `.../runtime.5bl8We/.../libkppmods-browser-about.so`; the conf
+  and `/tmp/framework/.profile` point at the active runtime; zero native errors,
+  no pending jobs.
+- `xwd` capture (`about-on-dialog.png`) shows the stock "About browser" dialog,
+  the original body text, `Fuck amazon - patched` and the stock Ok button.
+- `browser.sh remove` removed both hooks and stop/started pillow: the same
+  capture then shows the stock text only (459 px). `prepare` restored it
+  (545 px). The alert was dismissed afterwards.
+- Backups: `backups/kindle-browser-unlocked-1.5.0-20261121-070344.tgz` and
+  `/mnt/us/.eink-sdk-backup-browser-unlocked-1.5.0-20261121-070344` (the earlier
+  1.5.0 deploy runs created their own timestamped pairs).
+
+Limits: the dialog was raised with the same LIPC alert the browser sends, not by
+pressing the physical ⋮ menu. The preload lives in RAM, so a reboot needs the
+extension activation (which writes the overlay and stop/starts pillow once) to
+reapply it; disabling restores the stock text. The firmware's Pillow catalogue
+is untouched.
+
+Cached artifacts (not committed): `about15b.png`, `about15c-dialog.png`,
+`about-on-dialog.png`, `about-off-dialog.png`, `about-*.xwd`, `patch-mo.py`,
+`pillow-en.mo`, `pillow-en-patched.mo`, `roots*.xwd`.
+
+
