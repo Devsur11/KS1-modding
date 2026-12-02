@@ -48,6 +48,12 @@ or reloading the runtime. Approval is pending. On-device indexing, generated
 thumbnail and visible library appearance remain unverified. Rollback would
 restore these two saved launchers after explicit device-write approval.
 
+Backup transport failure: Windows and WSL `scp -O` both disconnected with
+connection resets. Read-only `ssh 'cat <path>' > <local-backup>` in WSL
+succeeded for both launchers (339 bytes each); both backup SHA-256 values are
+`84939a8bc67ecced3cef9bff853c877c7758b651b45291860183fe402c79f282`.
+Use plain SSH streaming for a later approved copy if SCP remains unavailable.
+
 ## Final generation prompt
 
 Use case: logo-brand. Create a polished square logo/icon for a Kindle KPP Mods
