@@ -157,3 +157,30 @@ completely blank white reserve for the Kindle's black title overlay, no image
 content and no text in that reserve. Maximize the illustration within the usable
 upper area. No new text, no frame, no shadows, no mockup. Output a single flat
 portrait book cover image.
+
+## Portrait installation verified
+
+User explicitly approved installing the prepared portrait in both launcher copies.
+Read-only precheck confirmed the installed compact scriptlet checksums and scanner
+PID 31700. Before deployment, streamed both current files into local ignored
+backup `backups/kppmods-icon-20261202/pre-portrait-launchers.tar`; verified its
+two members. This backup restores the previous square JPEG version, while the
+original two 339-byte backups restore the pre-icon launcher.
+
+Streamed the portrait scriptlet to the persistent payload, verified SHA-256
+`50c443d73b3aa77d42b11893786c9a110c499bd3cb8af6ed8a8ca95cfe984509`
+and `sh -n`, then copied it to `/mnt/us/documents/kppmods.sh`; both installed
+files matched. Normal automatic indexing completed without another scanner
+restart. `.sh.sdr/icon.jpeg` is 160,894 bytes and matches portrait JPEG SHA-256
+`f4aa73c56453011130fbf1a645d9d6d8373b112eba422360b5b508b7e453a614`.
+
+Read-only framebuffer `kppmods/.cache/kppmods-icon/portrait-screen.png` visibly
+confirms a full-height portrait KPP Mods cover on Home's Recently added row,
+aligned with adjacent book tiles. Bezos, DO NOT CROSS, the complete scamazon
+wordmark and arrow are all visible above the black KPP Mods title strip.
+No UI actions, scriptlet execution, cleanup, service restart or runtime reload
+were performed for this portrait deployment. No failed attempts in this step.
+Library-tab display and reboot persistence were not separately inspected.
+
+Final nested code commit remains `12d2f4b5397163548c8029f67de530821762dcf8`.
+Subsequent framework builds/deployments use the committed portrait metadata.

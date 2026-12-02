@@ -7,10 +7,9 @@ evidence changes a diagnosis or a fix is verified.
 ## Index
 
 - [2026-12-02: KPP Mods scriptlet logo](2026-12-02-kppmods-logo.md) — imagegen
-  caricature with DO NOT CROSS sign and scamazon wordmark. Compact JPEG installed
-  and extraction/catalog/visible Home tile verified after approved scanner restart.
-  Square cover crops lower text; portrait replacement prepared, awaiting install
-  approval and visible verification.
+  caricature with DO NOT CROSS sign and scamazon wordmark. Portrait JPEG installed
+  with user approval; checksums and automatic extraction pass. Real-device Home
+  framebuffer confirms full book height and all text/arrow above the title strip.
 
 - [2026-12-02: Clear KPP crash data scriptlet](2026-12-02-clear-kpp-crash-data.md)
   — exact indexer/dmcc report naming verified over real-device SSH; local deletion
