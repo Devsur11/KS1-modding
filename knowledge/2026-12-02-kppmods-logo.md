@@ -54,6 +54,45 @@ succeeded for both launchers (339 bytes each); both backup SHA-256 values are
 `84939a8bc67ecced3cef9bff853c877c7758b651b45291860183fe402c79f282`.
 Use plain SSH streaming for a later approved copy if SCP remains unavailable.
 
+## Approved installation and decoder performance failure
+
+User approved installing both launcher copies without execution. Rechecked
+both existing launcher checksums against the backups, then streamed the prepared
+PNG scriptlet through SSH into the persistent payload, checked its SHA-256 and
+`sh -n`, and copied it to the library launcher. Both installed copies match:
+`9728946f86d51eb76ee96b156a3d9c9ee8fa397de53ebe28420963cfe69453cd`.
+No launcher execution, KPP reload, UI navigation or cleanup was performed.
+
+Automatic indexing created `/mnt/us/documents/kppmods.sh.sdr/icon.png`, but its
+size grew slowly (4,096, 8,192, 24,576 and 45,056 bytes observed), far below
+the 1,234,208-byte source. Therefore installation checks passed but thumbnail
+extraction is incomplete and the visual goal is not verified. Upstream
+`extractor/main.c` calls `strlen(header.icon)` on every base64 loop iteration;
+this is consistent with the very slow decoding of a large data URI. The exact
+installed extractor binary was not analyzed, so attribution to that loop is an
+inference. The initial full-resolution PNG embedding is a failed practical
+approach; do not describe it as a verified icon installation.
+
+Read-only framebuffer artifact:
+`kppmods/.cache/kppmods-icon/installed-screen.png` (raw copy alongside it).
+It shows Home, with no KPP Mods tile visible in the current Recently added row;
+no clicks were issued. `/etc/upstart/scanner.conf` identifies the stock scanner
+job; restarting it has not been authorized or performed.
+
+Prepared a compact candidate locally: saved the original PNG as JPEG quality
+85 with System.Drawing, retaining the original dimensions/content (no generative
+edit). `assets/kppmods-scamazon-logo.jpg` is 177,764 bytes, SHA-256
+`2fbdfc8235b41206dc5f992cae79ce6b60469245e7998487a80fa3f7f328db4a`.
+Updated local header MIME to `data:image/jpeg;base64,` and validated decoding
+against that JPEG and local `sh -n`. Nested code commit:
+`fcc126b67ba3f9cd530218af5f13f0fff67e2db3`. Candidate scriptlet checksum:
+`5af854f8b5d408b824a7d004ffba52d18b1edd52f7c5be3074ff4010d63dce2b`.
+
+The compact candidate is **not deployed**. Request fresh explicit approval to
+replace both launcher copies and restart only the stock scanner so it can
+re-index the smaller image. Do not silently reload KPP or delete generated
+device files. Pre-icon backups above remain the rollback reference.
+
 ## Final generation prompt
 
 Use case: logo-brand. Create a polished square logo/icon for a Kindle KPP Mods

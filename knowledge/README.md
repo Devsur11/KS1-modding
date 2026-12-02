@@ -8,8 +8,9 @@ evidence changes a diagnosis or a fix is verified.
 
 - [2026-12-02: KPP Mods scriptlet logo](2026-12-02-kppmods-logo.md) — imagegen
   caricature with DO NOT CROSS sign and scamazon wordmark; embedded as a PNG
-  data URI in the local startup scriptlet per the wiki. Roundtrip and Kindle
-  syntax checks pass; installation awaits approval, library appearance unverified.
+  data URI per the wiki. Approved PNG install matches checksums, but stock decoder
+  extracts it slowly. Smaller JPEG candidate checked locally; corrective install
+  and scanner restart await approval. Library appearance remains unverified.
 
 - [2026-12-02: Clear KPP crash data scriptlet](2026-12-02-clear-kpp-crash-data.md)
   — exact indexer/dmcc report naming verified over real-device SSH; local deletion
