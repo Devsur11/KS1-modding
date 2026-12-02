@@ -63,8 +63,9 @@ ssh -i ~/.ssh/id_ed25519_kindle -p 2222 -o BatchMode=yes -o ConnectTimeout=10 \
 ```
 
 Result: `Dry run: 86 report files/sidecar folders; nothing deleted.`
-Real-device deletion and library visibility are unverified: the scriptlet is
-not installed, and no UI actions or device writes were performed.
+Initial investigation performed no device writes. Following explicit user
+approval, the scriptlet was installed as recorded below. Real-device deletion
+and library visibility remain unverified; no UI actions were performed.
 
 ## Failed approaches
 
@@ -80,11 +81,25 @@ not installed, and no UI actions or device writes were performed.
 
 ## Installation, backups and rollback
 
-Proposed install destination: `/mnt/us/documents/clear-kpp-crash-data.sh`.
-AGENTS.md requires fresh explicit permission before installing, running deletion,
-or creating any device-side backup. No deployment or backup has occurred.
-Before a future install, check for an existing destination and back it up to
-`backups/` if present. Before running deletion, copy any reports the user wants
+Installed destination: `/mnt/us/documents/clear-kpp-crash-data.sh`.
+The user explicitly approved installation without running cleanup. Read-only
+inspection confirmed the destination was absent. The local pre-install record
+is `backups/clear-kpp-crash-data-20261202/pre-install.json`; no existing device
+file was replaced and no device-side backup was created. Installation used:
+
+```powershell
+scp -O -i "$env:USERPROFILE\.ssh\id_ed25519_kindle" -P 2222 -o BatchMode=yes -o ConnectTimeout=10 clear-kpp-crash-data.sh root@<kindle-ip>:/mnt/us/documents/clear-kpp-crash-data.sh
+```
+
+Read-only checks on the installed file passed `sh -n` and `--dry-run` (86
+matches; nothing deleted). SHA-256 matched the local source:
+`466876c1f711236067312b7cf03f66f9fbb3e3ba57f0853d6981e09c381ca78c`.
+The launcher header is `Clear KPP crash data`; actual library display was not
+inspected and the scriptlet was not launched. No runtime reload was needed.
+
+AGENTS.md requires explicit permission for any subsequent device writes,
+including running deletion or removing the installed file. Before running
+deletion, copy any reports the user wants
 to retain to local ignored backup storage: the script deletes permanently and
 has no undo. Removing the installed scriptlet would undo installation only;
 restoring deleted diagnostics requires a pre-cleanup backup. Neither current

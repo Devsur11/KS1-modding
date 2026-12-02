@@ -9,7 +9,8 @@ evidence changes a diagnosis or a fix is verified.
 - [2026-12-02: Clear KPP crash data scriptlet](2026-12-02-clear-kpp-crash-data.md)
   — exact indexer/dmcc report naming verified over real-device SSH; local deletion
   fixtures pass and device dry run finds 86 report files/sidecar folders. Scriptlet
-  written locally; installation and device deletion await explicit permission.
+  installed with user approval; checksum/syntax and installed dry run pass.
+  Cleanup has not been run; library visibility is unverified.
 
 - [2026-11-20: Browser unlocked](2026-11-20-browser-downloads.md) — built a
   guarded launcher removing Chromium's filename extension allowlist in memory.
