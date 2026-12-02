@@ -95,6 +95,8 @@ device files. Pre-icon backups above remain the rollback reference.
 
 ## Final generation prompt
 
+This is the original square-logo prompt. The portrait revision is recorded below.
+
 Use case: logo-brand. Create a polished square logo/icon for a Kindle KPP Mods
 scriptlet. A recognizable satirical caricature bust of Jeff Bezos, bald head,
 characteristic face and slight smile, holds a bold warning sign reading exactly
@@ -109,3 +111,49 @@ black and white with restrained Amazon-orange accents. Optimized for Kindle
 e-ink: high contrast, no fine detail or gradients, text and expression easily
 readable when reduced. White background. No additional text, no mockup, no
 watermark. This is obvious satirical parody, not an official corporate mark.
+
+## Compact installation completed; portrait-cover follow-up
+
+User explicitly approved the compact JPEG update and stock scanner restart.
+Installed both copies of the `fcc126b` scriptlet with SHA-256
+`5af854f8b5d408b824a7d004ffba52d18b1edd52f7c5be3074ff4010d63dce2b`,
+checked syntax, then ran `initctl restart scanner` (PID 31700). No KPP launcher
+execution, cleanup, KPP reload, UI clicks or extra device-file deletion.
+
+The scanner completed extracting `.sh.sdr/icon.jpeg`: 177,764 bytes, SHA-256
+`2fbdfc8235b41206dc5f992cae79ce6b60469245e7998487a80fa3f7f328db4a`.
+Read-only catalog query confirmed `KPP Mods` uses that exact thumbnail path.
+Framebuffer `kppmods/.cache/kppmods-icon/compact-screen.png` visibly shows the
+Bezos/DO NOT CROSS image on the first Home Recently added tile. However, the
+square image makes a short tile and the stock title strip obscures its bottom
+scamazon wordmark. User requested full book height and uncropped text.
+
+Prepared a new portrait cover with built-in imagegen, using the original square
+PNG as the edit reference: `assets/kppmods-scamazon-cover.png` (1024x1536).
+Visually verified exact DO NOT CROSS/scamazon lettering, orange arrow and blank
+lower quarter. Encoded as quality-85 JPEG for the scriptlet:
+`assets/kppmods-scamazon-cover.jpg`, 160,894 bytes, SHA-256
+`f4aa73c56453011130fbf1a645d9d6d8373b112eba422360b5b508b7e453a614`.
+Embedded JPEG roundtrip and local `sh -n` pass. Local scriptlet commit:
+`12d2f4b5397163548c8029f67de530821762dcf8`; SHA-256
+`50c443d73b3aa77d42b11893786c9a110c499bd3cb8af6ed8a8ca95cfe984509`.
+
+Portrait candidate is not yet installed: fresh approval needed before replacing
+both launcher copies. Actual portrait tile fit remains unverified. Do not
+restart scanner again without approval; normal indexing should see a file copy.
+Keep the original pre-icon rollback backups referenced above.
+
+### Portrait edit prompt
+
+Edit target: the attached square KPP Mods logo. Make a portrait book cover with
+2:3 width:height aspect ratio, suitable for a Kindle Library cover tile. Preserve
+the existing caricature, DO NOT CROSS sign, exact lowercase scamazon wordmark,
+orange smile arrow, black outlines and white background. Do not redesign or
+remove any part of the existing artwork. Recompose only by fitting the entire
+original square artwork inside the portrait white canvas, occupying the upper
+78% of the cover with small side margins. Keep the entire scamazon wordmark and
+orange arrow well above the bottom 18% of the cover. The bottom 18% must be
+completely blank white reserve for the Kindle's black title overlay, no image
+content and no text in that reserve. Maximize the illustration within the usable
+upper area. No new text, no frame, no shadows, no mockup. Output a single flat
+portrait book cover image.
