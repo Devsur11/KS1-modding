@@ -124,7 +124,8 @@ emulator's small root filesystem; the stock binary is restored.
 after the flags-only extension. It never creates or changes a file under
 `/var/local`, `/app` or the root filesystem.
 
-Code commit: `kppmods` `d3e8be7` ("Add RAM-only new navigation gate patch").
+Code commits: `kppmods` `d3e8be7` ("Add RAM-only new navigation gate patch")
+and `0cdb089` (file-free replacement note and manifest version 1.1.0).
 
 It ships `lib/libkppmods-carafe-ram.so` as both a `kppmainapp` preload and a
 `kppmod_init_v2` module. The preload constructor runs before `main()` and:
