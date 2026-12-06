@@ -118,6 +118,76 @@ The shipped extension deliberately stays flags-only. The binary patches above
 were test-only and were removed from the extension after they filled the
 emulator's small root filesystem; the stock binary is restored.
 
+## RAM-only implementation (2026-12-06)
+
+`kppmods/extensions/new-navigation-ram/` is the file-free variant requested
+after the flags-only extension. It never creates or changes a file under
+`/var/local`, `/app` or the root filesystem.
+
+Code commit: `kppmods` `d3e8be7` ("Add RAM-only new navigation gate patch").
+
+It ships `lib/libkppmods-carafe-ram.so` as both a `kppmainapp` preload and a
+`kppmod_init_v2` module. The preload constructor runs before `main()` and:
+
+1. Reads `/proc/self/exe` and parses its `.dynsym` (no addresses in source).
+2. Discovers 30 gates by symbol name: 12 `isCarafeNavigationEnabled`, 2
+   `isCarafeTaskSwitcherEnabled`, 14 library-rearchitecture gates
+   (`WeblabUtils::IsLibraryRearchEnabled`, the `IgniteUtils`/`IgniteFramework`
+   family, `LibraryRearchModuleEnabled`) and 2 `FeatureUtils` gates.
+3. Fails closed unless the expected families are present, no name maps to two
+   addresses, every gate is inside an executable segment and the
+   `library_rearch` dependency string is unique.
+4. Rewrites each gate entry to `movs r0,#1; bx lr`, flushes the instruction
+   cache and restores `R-X` protection.
+
+The same library interposes
+`ksdk::weblabmanager::WeblabClient::getTreatment` and
+`getTreatmentNoTrigger` from `/app/lib/libKSDKWeblabManager.so`. While the gate
+patch is active it returns `T1` for
+`AM_IGNITE_LIBRARY_REARCH_EINK_1291637`; every other weblab is forwarded to the
+stock function. This replaces the earlier test-only
+`library_rearch` → `bacchus_ndp` string overwrite.
+
+Emulator evidence (`scribe1-5203dl`, 5.20.3, TCG):
+
+- `/var/tmp/carafe-ram.log` from the preload:
+  `nav=12 task=2 library=14 feature=2 gates=30`.
+- The interposition log shows repeated
+  `hook getTreatmentNoTrigger weblab=AM_IGNITE_LIBRARY_REARCH_EINK_1291637 result=T1`
+  entries in `KPPMainApp`.
+- The three pre-existing test files (`/var/local/ENABLE_KPP_CHROME`,
+  `/var/local/ENABLE_UX_REFRESH`, `/var/local/KINDLE_FEATURE_1479342`) were
+  moved to `/var/tmp/nav-flags-backup/` for the final runs, so the test was
+  genuinely file-free. The new sidebar still appeared (left rail: profile,
+  Home, Library, Notebooks, Collections, Store, search; "Home" top bar).
+- The same result was obtained twice: once with a manual `LD_PRELOAD` and once
+  after a normal `kindle-deploy.sh` + runtime activation, where Upstart's
+  `LD_PRELOAD` was composed by the kppmods runtime and contained
+  `.../new-navigation-ram/lib/libkppmods-carafe-ram.so`.
+- Packaged artifact md5 `f8488f5e6276179cee15b79c04a309e4`, max required glibc
+  `GLIBC_2.34` (device has 2.35). `kppmod status` reports `native: []` (no
+  native errors).
+- Screenshots: `kppmods/.cache/final-clean.png` (manual preload) and
+  `kppmods/.cache/pkg-clean.png` (deployed extension).
+- A hard-coded test patch of only the dependency string produced the sidebar
+  earlier (`bacchus_ndp: enabled`); that is the control for the UI, not the
+  final implementation.
+- KPP takes **13-15 minutes** to reach the UI after a restart under TCG. A
+  blank white screen with the e-ink status bar for the first ten minutes is not
+  a failure and must not be "fixed" by another restart or redeploy. The
+  `Application Error` dialog can be a stale launcher dialog; tapping Close
+  reveals the UI when it is ready.
+
+Packaging note: the native target must export the two interposed methods even
+though `kppmods-build` sets `-fvisibility=hidden`; both the class and the
+definitions carry `__attribute__((visibility("default")))`, and the CMake
+target sets `CXX_VISIBILITY_PRESET default`.
+
+The flags-only `new-navigation` extension was still enabled during the packaged
+run, and it did not recreate the three `/var/local` files on boot, so the
+file-free result is not an artifact of extension ordering. Real-device
+deployment has not been attempted; it still requires explicit user approval.
+
 ## Reproduce
 
 ```sh
