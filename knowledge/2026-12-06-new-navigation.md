@@ -249,15 +249,24 @@ and swipe-up-to-close work). No `/var/local` flags and no reboot were used.
 - `ASSET_DB_MIGRATION` is a stock zero-byte flag; `LIBRARY_CONFIG` was
   unchanged.
 
-### Remaining issues on 5.20.3
+### Legacy extension fixes on 5.20.3
 
-- `home-quick-notes` fails closed on this build:
-  `Notebook feature defaults missing or ambiguous; no patch applied`
-  (`initialization failed: 95`). Quick notes do not work.
-- The `browser-downloads` patch also does not work on this device.
-- These are the next two investigations, after the navigation fix.
+- `home-quick-notes`: `UCM-QN` moved the branch by two bytes and renumbered
+  the feature from 53 to 52; `AddToWorkspace` moved its string load, branch and
+  feature offset by two bytes. `gates.h` now accepts both the 5.20.1 and 5.20.3
+  layouts. The module reports
+  `NotebookTabRearchitecture, UCM-QN and AddToWorkspace defaults enabled`
+  with `errors: 0`.
+- `browser-downloads`: the 5.20.3 Chromium build ID is
+  `31962556c6d1aa1d19700897d648d230c2651af5`, the rejection branch is at
+  `0x3e6b8`, and its SHA-256 is
+  `183aede2747fc3d2e4ba9f3c54dd39d99d1b8e1d88501b05d927d92e6b381b8e`.
+  The browser launches with the native shim mapped.
+- Still pending: expose the swipe-up apply step in the Mods UI/self-enable
+  (tracked in `TODO.md`), then audit the remaining custom extensions.
 
-Code commit: `kppmods` `10d4139` ("Fix swipe-up with post-ready quickstepd RAM shim").
+Code commits: `kppmods` `10d4139` ("Fix swipe-up with post-ready quickstepd RAM
+shim") and `edfccb2` ("Support 5.20.3 browser and notebook gates").
 
 ## Reproduce
 

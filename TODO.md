@@ -2,12 +2,12 @@
 
 ## P1 — make the custom legacy extensions work on this 5.20.3 device
 
-- [ ] `home-quick-notes`: native gate discovery fails closed on 5.20.3
-      (`Notebook feature defaults missing or ambiguous; no patch applied`,
-      initialization failed 95). Update the `NotebookTabRearchitecture`,
-      `UCM-QN` and `AddToWorkspace` discovery for the 5.20.3 binary.
-- [ ] `browser-downloads`: browser patch does not work on 5.20.3. Check the
-      Chromium build hash guard and the framework profile/preload path.
+- [x] `home-quick-notes`: added 5.20.3 gate layouts (UCM-QN branch +2, feature
+      52; AddToWorkspace load/branch/feature +2). Module now reports success
+      with `errors: 0`.
+- [x] `browser-downloads`: updated the 5.20.3 Chromium build ID, rejection
+      offset `0x3e6b8`, and SHA-256 guard. Browser launches with the native
+      shim mapped.
 - [ ] Audit the remaining custom extensions on 5.20.3
       (`hide-recently-added-close`, `workplace-tab`, status/quick tools) for
       missing gates, changed paths or native errors.
