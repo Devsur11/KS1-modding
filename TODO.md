@@ -4,7 +4,9 @@
 
 - [x] Home title: the 5.20.3 V2 chrome parser reads `navBarConfig.title`;
       the Home payload omitted it. The UI host now merges `title: "Home"` into
-      the re-sent KPP_HOME profile (commit `da1b198`).
+      the re-sent KPP_HOME profile (commits `da1b198`, `d493f01`). A partial
+      profile always triggers a full resend; the host unit test prints
+      `HOST_TITLE_TEST_OK`.
 - [x] `home-quick-notes`: added 5.20.3 gate layouts (UCM-QN branch +2, feature
       52; AddToWorkspace load/branch/feature +2). Module now reports success
       with `errors: 0`.

@@ -322,7 +322,11 @@ An earlier host experiment re-sent the full profile with a top-level
 `title: "Home"`, which the V2 parser ignores. The fix is to merge
 `navBarConfig.title: "Home"` into the re-sent KPP_HOME profile, while keeping
 the rest of the stock payload. `kppmods/ui/host/index.js` now does that in
-`rememberStockChrome`, and the built host contains the change.
+`rememberStockChrome`, and the built host contains the change. A partial Home
+profile (no `buttonsConfig`) always forces a full resend even when the payload
+is byte-identical to the previous one, because native has already applied the
+partial and dropped the title. Commits `da1b198` and `d493f01`; the local host
+harness prints `HOST_TITLE_TEST_OK`.
 
 Verification is pending deployment because the device's quick-tools SSH server
 (`<kindle-ip>:2222`) stopped accepting connections while the device stayed
