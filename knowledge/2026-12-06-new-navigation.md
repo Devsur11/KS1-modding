@@ -356,6 +356,14 @@ Validated on the real device after a reload: `quickstepd` PID 10526 maps
 `libkppmods-carafe-qsd.so` without any manual action; KPP and statusbar report
 `errors: 0`; `/var/local/ENABLE_UX_REFRESH` remains absent. Commit `6f3e0f6`.
 
+The first auto-inject run exposed the bar but not the task switcher:
+`show::bar=1 mode=0` with `TaskNavigation connected`, and no task-switcher
+gesture. The qsd shim only faked `access`/`stat`, so quickstepd saw the flag
+file as present but could not read its `T1` value. `quickstepd-gate.cpp` now
+also interposes `open`/`open64` and returns a RAM-backed `T1` file; after
+restarting quickstepd the log shows `TaskNavigation connected` and
+`TaskSwitcherThumbnail connected` on startup. Commit `8abc237`.
+
 Verification is pending deployment because the device's quick-tools SSH server
 (`<kindle-ip>:2222`) stopped accepting connections while the device stayed
 pingable. No `/var/local` flag or firmware file was changed for this fix, and
