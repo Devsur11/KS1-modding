@@ -6,6 +6,11 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-12-06: New navigation on Scribe 2022](2026-12-06-new-navigation.md)
+  — compared both 5.20.3 recovery images; UI bytecode/native host are identical,
+  located the Carafe feature IDs and local weblab override files, and built the
+  `new-navigation` kppmods extension. Real-device UI verification is pending.
+
 - [2026-12-02: KPP Mods scriptlet logo](2026-12-02-kppmods-logo.md) — imagegen
   caricature with DO NOT CROSS sign and scamazon wordmark. Portrait JPEG installed
   with user approval; checksums and automatic extraction pass. Real-device Home
