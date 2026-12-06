@@ -320,13 +320,28 @@ Evidence from `KPPMainAppV2` (`md5 300c3140699f97113e89fd016b692bd8`):
 
 An earlier host experiment re-sent the full profile with a top-level
 `title: "Home"`, which the V2 parser ignores. The fix is to merge
-`navBarConfig.title: "Home"` into the re-sent KPP_HOME profile, while keeping
-the rest of the stock payload. `kppmods/ui/host/index.js` now does that in
-`rememberStockChrome`, and the built host contains the change. A partial Home
-profile (no `buttonsConfig`) always forces a full resend even when the payload
-is byte-identical to the previous one, because native has already applied the
-partial and dropped the title. Commits `da1b198` and `d493f01`; the local host
-harness prints `HOST_TITLE_TEST_OK`.
+`navBarConfig.title: "Home"` into every KPP_HOME `configureChrome` call and the
+re-sent profile, while keeping the rest of the stock payload.
+`kppmods/ui/host/index.js` wraps the native module in `rememberStockChrome` and
+the global configure call. A partial Home profile (no `buttonsConfig`) always
+forces a full resend even when the payload is byte-identical to the previous
+one, because native has already applied the partial and dropped the title.
+Commits `da1b198`, `d493f01` and `edf96df`; the local host harness prints
+`HOST_TITLE_TEST_OK`.
+
+The native preload also keeps the Carafe flag view in RAM: it forces the
+library-rearch weblab and the local-override flag paths, blocks writes to
+`/var/local/ENABLE_*`/`KINDLE_FEATURE_*`, and supplies read-only `T1` handles
+for the protected flag files. A release build that hid these interposers
+failed to restore the title even though the same code compiled manually with
+default visibility worked. The CMake target now marks every file interposer
+`visibility("default")`; the release `.so` exports `open`, `stat`, `realpath`
+and the rest, has no `carafe-ram.log`/`original=` strings, and KPP reports
+`errors: 0`.
+
+Validation on the signed-in Scribe 1: Home and Workspace both show their
+titles, `/var/local/ENABLE_UX_REFRESH` remains absent, and the statusbar
+reports `kindle-package-manager:kpm` and `quick-tools:ssh` icons installed.
 
 Verification is pending deployment because the device's quick-tools SSH server
 (`<kindle-ip>:2222`) stopped accepting connections while the device stayed

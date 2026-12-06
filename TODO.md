@@ -4,7 +4,10 @@
 
 - [x] Home title: the 5.20.3 V2 chrome parser reads `navBarConfig.title`;
       the Home payload omitted it. The UI host now merges `title: "Home"` into
-      the re-sent KPP_HOME profile (commits `da1b198`, `d493f01`). A partial
+      every KPP_HOME `configureChrome` call and the re-sent profile (commits
+      `da1b198`, `d493f01`, `edf96df`). The native preload also keeps the
+      Carafe flag view in RAM; the release build must export its file
+      interposers (`-fvisibility=hidden` otherwise hides them). A partial
       profile always triggers a full resend; the host unit test prints
       `HOST_TITLE_TEST_OK`.
 - [x] `home-quick-notes`: added 5.20.3 gate layouts (UCM-QN branch +2, feature
@@ -16,10 +19,11 @@
 - [ ] Audit the remaining custom extensions on 5.20.3
       (`hide-recently-added-close`, `workplace-tab`, status/quick tools) for
       missing gates, changed paths or native errors.
-- [ ] Verify the new status-bar entries on 5.20.3: KPM opens
+- [x] Status-bar entries installed on 5.20.3: KPM opens
       `KPP_MOD_KINDLE_PACKAGE_MANAGER_MANAGER`; SSH opens a one-shot route that
-      toggles the server and returns Home. The More-menu fallback is now
-      skipped instead of failing KPM activation (commit `558caca`).
+      toggles the server and returns Home. Native statusbar reports both
+      `kindle-package-manager:kpm` and `quick-tools:ssh` icons installed with
+      zero errors (commit `558caca`).
 
 ## P2 — expose the new-navigation swipe-up enablement
 
