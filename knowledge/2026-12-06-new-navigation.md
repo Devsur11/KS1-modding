@@ -37,6 +37,44 @@ emulator image, `/var/local/ENABLE_KPP_CHROME` exists as an empty
 `framework:javauser` file, confirming these are normal local weblab override
 files.
 
+## Final mechanism (2026-12-07)
+
+The shipped design is the three real local weblab override files plus the
+RAM-only gate patch. A fully RAM-only implementation was ruled out: KPP's
+`WeblabFeatureFlagManager` checks whether the override file exists before it
+reads the treatment, so interposing `access`/`stat`/`open` did not change the
+`exists: no` result, and broader libc hooks crashed KPP when a book was opened
+(commit `d663dbc`). The real files are the only reliable switch for the KPP
+side. `new-navigation-ram` still patches the in-memory feature getters and the
+`library_rearch` weblab, which cannot be expressed as a local file.
+
+- `new-navigation` writes `T1` to the three files. Stock metadata is
+  `0664 framework:javausers`; an existing file is truncated so its metadata is
+  preserved, a new file is created with that owner/mode.
+- The backup is `/mnt/us/kppmods-navigation-flags-backup/`, with a `.meta`
+  sidecar (`uid gid mode`) because vfat cannot store Unix metadata. Every flag
+  gets one, so an absent flag is `.absent` + `.meta`. `disable` restores the
+  content and reapplies the metadata. The script detects `javausers` vs
+  `javauser` from `/etc/group`.
+- `clear` removes the three flags and the backup directory. Run `clear` then
+  `enable` once to record the true stock state (all absent) before the first
+  real enable. This avoids recording an earlier test's `T1` value as "stock".
+- `/mnt/us/kppmods-navigation-flags.sh` is the standalone copy of the script.
+  It survives a reboot and works without kppmods.
+- `new-navigation-ram` keeps only the in-memory gate patch and the
+  `AM_IGNITE_LIBRARY_REARCH_EINK_1291637` weblab override. Its UI hook
+  auto-restarts quickstepd with the qsd shim after KPP readiness and retries
+  up to four times, 30 seconds apart.
+- A boot without kppmods never loads the RAM patch. The three flag files are
+  stock weblab overrides, not boot dependencies; the stock 5.20.3 UI boots with
+  them present. `clear` is the recovery path.
+
+Validation: `sh -n` on both scripts; the shell fixture prints
+`NAV_FLAGS_TEST_OK` (enable/disable/clear, mode preservation and true-absent
+recording); ESLint passes on both UI entry points. Final real-device state:
+all three files contain `T1` with `0664 framework:javausers`, quickstepd maps
+`libkppmods-carafe-qsd.so`, and `kppmod status` reports `errors: 0`.
+
 ## Extension
 
 Added `kppmods/extensions/new-navigation/`:
@@ -49,7 +87,7 @@ Added `kppmods/extensions/new-navigation/`:
 The extension is listed in `kppmods/release.json`. On activation it compares the
 persisted `enabled` setting with the files on disk, applies or restores as
 needed, then restarts KPP once. A marker at
-`/var/local/kppmods/new-navigation/enabled` prevents auto-reload loops.
+`/mnt/us/kppmods-navigation-flags-backup/enabled` prevents auto-reload loops.
 
 The three files it writes are:
 
@@ -60,7 +98,8 @@ The three files it writes are:
 ```
 
 Each contains exactly `T1`. Existing contents are stored under
-`/var/local/kppmods/new-navigation/backup/` and restored by the toggle.
+`/mnt/us/kppmods-navigation-flags-backup/` (with `.meta` sidecars for the
+ownership/mode that vfat cannot hold) and restored by the toggle.
 
 ## Validation
 
@@ -292,8 +331,20 @@ If the UI does not change, check that all three files contain `T1` and inspect
 Use **Settings → Mods → New navigation** and switch the toggle off, or run:
 
 ```sh
-sh /var/run/eink-sdk/usr/lib/kppmods/extensions/new-navigation/scripts/navigation.sh disable
+sh /mnt/us/kppmods-navigation-flags.sh disable
 ```
+
+If kppmods is not running, the same script survives on `/mnt/us`. To remove
+the three flags unconditionally (for example if the stock UI misbehaves after
+a boot without kppmods):
+
+```sh
+sh /mnt/us/kppmods-navigation-flags.sh clear
+```
+
+`clear` also deletes `/mnt/us/kppmods-navigation-flags-backup/` so the next
+`enable` records the true absent state. The three files are stock weblab
+overrides, not boot dependencies; the stock 5.20.3 UI boots with them present.
 
 The normal kppmods deployment backup in `backups/` remains the hardware-level
 rollback.
@@ -340,8 +391,9 @@ and the rest, has no `carafe-ram.log`/`original=` strings, and KPP reports
 `errors: 0`.
 
 Validation on the signed-in Scribe 1: Home and Workspace both show their
-titles, `/var/local/ENABLE_UX_REFRESH` remains absent, and the statusbar
-reports `kindle-package-manager:kpm` and `quick-tools:ssh` icons installed.
+titles, `/var/local/ENABLE_UX_REFRESH` was still absent at that point (the
+final flag design superseded this), and the statusbar reports
+`kindle-package-manager:kpm` and `quick-tools:ssh` icons installed.
 
 ### Gesture-navigation auto-inject
 
@@ -354,7 +406,8 @@ the RAM-only shim. The manual `apply-swipe-up` action remains as a fallback.
 
 Validated on the real device after a reload: `quickstepd` PID 10526 maps
 `libkppmods-carafe-qsd.so` without any manual action; KPP and statusbar report
-`errors: 0`; `/var/local/ENABLE_UX_REFRESH` remains absent. Commit `6f3e0f6`.
+`errors: 0`; `/var/local/ENABLE_UX_REFRESH` was still absent at that point.
+Commit `6f3e0f6`.
 
 The first auto-inject run exposed the bar but not the task switcher:
 `show::bar=1 mode=0` with `TaskNavigation connected`, and no task-switcher

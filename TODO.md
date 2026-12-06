@@ -31,11 +31,25 @@
       from its UI hook (commit `6f3e0f6`). It waits for KPP age ≥45 s and
       `TaskSwitcherDataProvider`, is idempotent when the shim is already
       mapped, and uses a `/var/run` lock so reloads cannot restart quickstepd
-      repeatedly. The manual `apply-swipe-up` action remains as a fallback.
+      repeatedly. The UI hook retries up to four times, 30 seconds apart, and
+      the script verifies the shim after the restart. The manual
+      `apply-swipe-up` action remains as a fallback.
+- [x] Final design settled: the three real `T1` flags are required because
+      KPP's local weblab manager checks file existence before the treatment
+      hook; RAM-only is not viable for that check. `new-navigation` keeps a
+      `/mnt/us` backup with `.meta` sidecars (vfat cannot store owner/mode) and
+      a standalone `clear` recovery script. Run `clear` then `enable` once to
+      record the true stock state (all absent).
 
 ## P3 — real-device persistence
 
 - [ ] Verify the swipe-up action after a real reboot (user currently requires
-      no reboot). Document the one-time post-boot step.
+      no reboot). Document the one-time post-boot step: activate the runtime,
+      start kppmods, and let `new-navigation-ram` restart quickstepd.
+- [ ] Verify the disable/clear path on the real device: disable
+      `new-navigation` restores the recorded state, and
+      `sh /mnt/us/kppmods-navigation-flags.sh clear` removes all three flags
+      even when kppmods is not running.
 - [ ] Re-run the `/var/local` before/after comparison after the legacy
-      extension fixes; keep `/var/local` flag writes at zero.
+      extension fixes. The only intentional writes are the three Carafe flags;
+      any other change is a regression.

@@ -9,7 +9,11 @@ evidence changes a diagnosis or a fix is verified.
 - [2026-12-06: New navigation on Scribe 2022](2026-12-06-new-navigation.md)
   — compared both 5.20.3 recovery images; UI bytecode/native host are identical,
   located the Carafe feature IDs and local weblab override files, and built the
-  `new-navigation` kppmods extension. Real-device UI verification is pending.
+  `new-navigation` kppmods extension. Final design uses the three real `T1`
+  flag files (RAM-only is not viable for KPP's existence check), a `/mnt/us`
+  backup with vfat-safe metadata sidecars, and a standalone `clear` recovery
+  script. The `new-navigation-ram` companion keeps the gate patch and
+  auto-restarts quickstepd. Real-device gesture navigation is user-confirmed.
 
 - [2026-12-02: KPP Mods scriptlet logo](2026-12-02-kppmods-logo.md) — imagegen
   caricature with DO NOT CROSS sign and scamazon wordmark. Portrait JPEG installed
