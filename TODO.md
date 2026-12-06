@@ -27,10 +27,11 @@
 
 ## P2 — expose the new-navigation swipe-up enablement
 
-- [ ] `new-navigation-ram` currently requires running
-      `scripts/apply-swipe-up.sh` (or the `apply-swipe-up` action) once after a
-      full boot. Expose this in the Mods UI and/or self-enable after the first
-      user interaction, while still waiting for KPP task-switcher readiness.
+- [x] `new-navigation-ram` now auto-applies the quickstepd UX-refresh shim
+      from its UI hook (commit `6f3e0f6`). It waits for KPP age ≥45 s and
+      `TaskSwitcherDataProvider`, is idempotent when the shim is already
+      mapped, and uses a `/var/run` lock so reloads cannot restart quickstepd
+      repeatedly. The manual `apply-swipe-up` action remains as a fallback.
 
 ## P3 — real-device persistence
 

@@ -343,6 +343,19 @@ Validation on the signed-in Scribe 1: Home and Workspace both show their
 titles, `/var/local/ENABLE_UX_REFRESH` remains absent, and the statusbar
 reports `kindle-package-manager:kpm` and `quick-tools:ssh` icons installed.
 
+### Gesture-navigation auto-inject
+
+`new-navigation-ram` now runs `apply-swipe-up.sh` automatically from its UI
+hook five seconds after KPP activation. The script is idempotent: it exits if
+`quickstepd` already maps `libkppmods-carafe-qsd.so`, takes a `/var/run` lock
+otherwise, waits for KPP to be at least 45 seconds old and for
+`TaskSwitcherDataProvider` in the recent log, then restarts `quickstepd` with
+the RAM-only shim. The manual `apply-swipe-up` action remains as a fallback.
+
+Validated on the real device after a reload: `quickstepd` PID 10526 maps
+`libkppmods-carafe-qsd.so` without any manual action; KPP and statusbar report
+`errors: 0`; `/var/local/ENABLE_UX_REFRESH` remains absent. Commit `6f3e0f6`.
+
 Verification is pending deployment because the device's quick-tools SSH server
 (`<kindle-ip>:2222`) stopped accepting connections while the device stayed
 pingable. No `/var/local` flag or firmware file was changed for this fix, and
