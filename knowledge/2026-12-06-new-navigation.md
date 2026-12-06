@@ -376,6 +376,15 @@ were empty. The qsd shim now serves `T1` for all three (plus
 `KINDLE_FEATURE_1454098`), matching the working build without writing to
 `/var/local`. Commit `e43f68e`.
 
+**Do not put libc file interposers in the KPP preload.** The `open`/`stat`/
+`realpath` hooks in `libkppmods-carafe-ram.so` caused KPP to crash whenever a
+book was opened. The crash persisted after disabling the extension until KPP
+was restarted, and then reproduced as soon as the preload was re-enabled.
+Commit `d663dbc` removes every KPP-side file interposer; the preload now only
+patches the Carafe gate functions and the library-rearch weblab. The
+quickstepd shim is separate and remains the only process allowed to fake the
+flag files.
+
 Verification is pending deployment because the device's quick-tools SSH server
 (`<kindle-ip>:2222`) stopped accepting connections while the device stayed
 pingable. No `/var/local` flag or firmware file was changed for this fix, and
