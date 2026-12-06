@@ -2,6 +2,9 @@
 
 ## P1 — make the custom legacy extensions work on this 5.20.3 device
 
+- [x] Home title: the 5.20.3 V2 chrome parser reads `navBarConfig.title`;
+      the Home payload omitted it. The UI host now merges `title: "Home"` into
+      the re-sent KPP_HOME profile (commit `da1b198`).
 - [x] `home-quick-notes`: added 5.20.3 gate layouts (UCM-QN branch +2, feature
       52; AddToWorkspace load/branch/feature +2). Module now reports success
       with `errors: 0`.
@@ -11,6 +14,10 @@
 - [ ] Audit the remaining custom extensions on 5.20.3
       (`hide-recently-added-close`, `workplace-tab`, status/quick tools) for
       missing gates, changed paths or native errors.
+- [ ] Verify the new status-bar entries on 5.20.3: KPM opens
+      `KPP_MOD_KINDLE_PACKAGE_MANAGER_MANAGER`; SSH opens a one-shot route that
+      toggles the server and returns Home. The More-menu fallback is now
+      skipped instead of failing KPM activation (commit `558caca`).
 
 ## P2 — expose the new-navigation swipe-up enablement
 

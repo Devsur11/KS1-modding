@@ -297,3 +297,51 @@ sh /var/run/eink-sdk/usr/lib/kppmods/extensions/new-navigation/scripts/navigatio
 
 The normal kppmods deployment backup in `backups/` remains the hardware-level
 rollback.
+
+## Home title (blank top bar)
+
+Observed 2026-12-06 on the signed-in Scribe 1 running 5.20.3: the Carafe top bar
+shows the sidebar toggle, but no "Home" title. The signed-out emulator does show
+"Home", and the old flags-only navigation build also showed it, so this is a
+profile-selection issue, not a missing UI or a different weblab.
+
+Evidence from `KPPMainAppV2` (`md5 300c3140699f97113e89fd016b692bd8`):
+
+- `KPPChrome::KPPChromeDataProvider::onKPPChromeConfigAndKPPAppUpdated`
+  (`0x13b049c`) forwards the JS payload to
+  `applyKPPChromeConfigAndKPPAppConfig` (`0x13afa34`).
+- `applyKPPChromeConfigAndKPPAppConfig` reads the V2 title from
+  `navBarConfig.title` (key literals at `0x13b0454`/`0x13b0458` and again at
+  `0x13b045c`/`0x13b0464`), not from the top-level `title` used by the V1
+  `topNavBar` format.
+- The Home app payload captured with `quick-tools dump-chrome` contains
+  `navBarConfig` (`searchBarHintText`, `buttonsConfig`), `appId: "KPP_HOME"`,
+  `contextMenuList` and `appSwitch`, but no `navBarConfig.title`.
+
+An earlier host experiment re-sent the full profile with a top-level
+`title: "Home"`, which the V2 parser ignores. The fix is to merge
+`navBarConfig.title: "Home"` into the re-sent KPP_HOME profile, while keeping
+the rest of the stock payload. `kppmods/ui/host/index.js` now does that in
+`rememberStockChrome`, and the built host contains the change.
+
+Verification is pending deployment because the device's quick-tools SSH server
+(`<kindle-ip>:2222`) stopped accepting connections while the device stayed
+pingable. No `/var/local` flag or firmware file was changed for this fix, and
+no reboot is required.
+
+### Status-bar port (KPM and SSH)
+
+The new Carafe layout removes the stock **More** menu that hosted the KPM entry.
+`kindle-package-manager` now registers a native status-bar item (package icon)
+that opens its `footer: false` tab route, and no longer throws when
+`KPPViews.KPP_MORE` is absent. `quick-tools` registers a status-bar SSH icon
+whose `app://` route mounts a one-shot component, runs the existing
+`ssh-toggle` action, and returns to `KPP_HOME`. The icon switches between
+`ssh-off`/`ssh-on` when the cached server state changes.
+
+Both extensions stage 64x64 PNGs from their SVG sources with
+`packaging/stage.py`; the native GTK statusbar module loads those files through
+`org.kppmods.statusbar`. Build and lint pass (`558caca`). Visual verification is
+still pending; the emulator was recovered far enough to start the Java
+framework (`initctl emit contentpack_font_ready`) but its UI had not reached
+`FrameworkStarted` when this note was written.
