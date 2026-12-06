@@ -369,6 +369,13 @@ covers every libc read path quickstepd may use for the flag: `open`,
 `open64`, `openat`, `openat64`, `fopen`, `stat64` and `lstat64`, all returning
 the same RAM-backed `T1` value. Commit `88e8b10`.
 
+The original working flags-only build wrote `T1` to all three Carafe files
+(`ENABLE_KPP_CHROME`, `ENABLE_UX_REFRESH`, `KINDLE_FEATURE_1479342`), while the
+RAM-only path only faked `ENABLE_UX_REFRESH`; the other two existed on disk but
+were empty. The qsd shim now serves `T1` for all three (plus
+`KINDLE_FEATURE_1454098`), matching the working build without writing to
+`/var/local`. Commit `e43f68e`.
+
 Verification is pending deployment because the device's quick-tools SSH server
 (`<kindle-ip>:2222`) stopped accepting connections while the device stayed
 pingable. No `/var/local` flag or firmware file was changed for this fix, and
