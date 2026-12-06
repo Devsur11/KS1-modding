@@ -189,6 +189,76 @@ run, and it did not recreate the three `/var/local` files on boot, so the
 file-free result is not an artifact of extension ordering. Real-device
 deployment has not been attempted; it still requires explicit user approval.
 
+## Real-device validation (5.20.3, 2026-12-06)
+
+The real Scribe was updated to 5.20.3 and its binaries are byte-identical to
+the tested emulator build:
+
+- `KPPMainAppV2` md5 `300c3140699f97113e89fd016b692bd8`
+- `libKSDKWeblabManager.so` md5 `37f8ca18ce311a5f5c44f8a5286b4767`
+
+The device already had the Carafe sidebar and both group preconditions
+(`ENABLE_KPP_CHROME`, `library_rearch`) enabled. The remaining missing piece was
+the task-switcher/swipe-up gesture, owned by the separate `quickstepd` daemon.
+
+### Swipe-up root cause
+
+`quickstepd` reads `/mnt/userstore/home/100/var/local/ENABLE_UX_REFRESH` (the
+`/var/local` fallback) **once at daemon startup** and logs:
+
+`UX refresh disabled (... absent, and user-store fallback) — launcher cache capture off`
+
+While that state is cached, every `active-window` log reports `eligible=0`, so
+the swipe-up engine never fires. The native KPP task-switcher module can be
+fully active (thumbnails, card locks, `TaskSwitcherDataProvider`) while the
+gesture stays dead.
+
+Forcing UX refresh with a preload and restarting `quickstepd` **before KPP has
+finished building its task switcher** leaves a modal overlay stuck (twice
+observed). Forcing the Home `TutorialDataProvider` gates also froze the UI and
+was reverted.
+
+Fix: `libkppmods-carafe-qsd.so` is a RAM-only preload that makes the UX-refresh
+path appear present. It must be applied only after KPP readiness:
+
+```sh
+sh /mnt/us/.eink-sdk/usr/lib/kppmods/extensions/new-navigation-ram/scripts/apply-swipe-up.sh
+```
+
+The script waits until the current KPP has been up at least 45 s and recent
+logs contain `TaskSwitcherDataProvider`, then stops/starts only `quickstepd`
+with the preload. This was confirmed working on the real device (task switcher
+and swipe-up-to-close work). No `/var/local` flags and no reboot were used.
+
+### `/var/local` and DB observations
+
+- The first deploy auto-enabled the legacy `new-navigation` extension, which
+  wrote `T1` to `ENABLE_KPP_CHROME`, `ENABLE_UX_REFRESH` and
+  `KINDLE_FEATURE_1479342`. It was removed from `release.json`, disabled, and
+  its own backup restored the baseline: `ENABLE_KPP_CHROME` empty, the other
+  two absent. The RAM extension did not write them.
+- Enabling the task switcher caused stock code to create zero-byte
+  `NavbarDoubleTapTutorialShown`, `SwipeUpTutorialShown` and
+  `TaskSwitcherTutorialShown`; these were removed after testing.
+- KPP restarts touched several stock DBs (`cc.db`, `ksdk.asset.db`,
+  `appreg.db`, `dcm.db`, etc.). Schema version/tables remained readable and the
+  app used them successfully (document search indexed 153 entries, no
+  malformed/corruption logs). Full `PRAGMA integrity_check` on `cc.db` and
+  `ksdk.asset.db` requires the app's ICU collation, which the host sqlite lacks;
+  schema reads and live app operations succeeded.
+- `ASSET_DB_MIGRATION` is a stock zero-byte flag; `LIBRARY_CONFIG` was
+  unchanged.
+
+### Remaining issues on 5.20.3
+
+- `home-quick-notes` fails closed on this build:
+  `Notebook feature defaults missing or ambiguous; no patch applied`
+  (`initialization failed: 95`). Quick notes do not work.
+- The `browser-downloads` patch also does not work on this device.
+- These are the next two investigations, after the navigation fix.
+
+Code commit: `kppmods` `10d4139` ("Fix swipe-up with post-ready quickstepd RAM shim").
+
 ## Reproduce
 
 ```sh
