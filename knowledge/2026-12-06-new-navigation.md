@@ -364,6 +364,11 @@ also interposes `open`/`open64` and returns a RAM-backed `T1` file; after
 restarting quickstepd the log shows `TaskNavigation connected` and
 `TaskSwitcherThumbnail connected` on startup. Commit `8abc237`.
 
+The first value fix still left the task switcher inactive, so the shim now
+covers every libc read path quickstepd may use for the flag: `open`,
+`open64`, `openat`, `openat64`, `fopen`, `stat64` and `lstat64`, all returning
+the same RAM-backed `T1` value. Commit `88e8b10`.
+
 Verification is pending deployment because the device's quick-tools SSH server
 (`<kindle-ip>:2222`) stopped accepting connections while the device stayed
 pingable. No `/var/local` flag or firmware file was changed for this fix, and
