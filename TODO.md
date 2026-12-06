@@ -46,15 +46,16 @@
 - [ ] Verify the swipe-up action after a real reboot (user currently requires
       no reboot). Document the one-time post-boot step: activate the runtime,
       start kppmods, and let `new-navigation-ram` restart quickstepd.
-- [ ] Verify the disable/clear path on the real device: disable
-      `new-navigation` restores the recorded state, and
-      `sh /mnt/us/kppmods-navigation-flags.sh clear` removes all three flags
-      even when kppmods is not running.
-- [ ] Redeploy the narrowed RAM patch (library-rearch gates only; stop forcing
-      the Carafe getters/feature IDs) and the `.meta` gid fix, then repeat the
-      disable test. The 2026-12-07 run removed the flags but the old RAM patch
-      kept the Carafe rail enabled; absent `.meta` recorded gid 0 instead of
-      150.
+- [x] Verify the disable path on the real device (2026-12-07): disable removes
+      the three flags and the backup markers; after a KPP reload the classic
+      stock UI returns (bottom Home/Library/Workspace/More bar, no Carafe
+      rail). Re-enabling restores the Carafe rail and the `Home` title.
+- [ ] Verify `sh /mnt/us/kppmods-navigation-flags.sh clear` with kppmods
+      stopped, i.e. the standalone recovery path on a stock boot.
+- [x] Redeploy the narrowed RAM patch (library-rearch gates only; stop forcing
+      the Carafe getters/feature IDs) and the `.meta` gid fix (build
+      `20261207-003123`). Backup now records `9000 150 664`; `kppmod status`
+      reports `errors: 0`.
 - [ ] Re-run the `/var/local` before/after comparison after the legacy
       extension fixes. The only intentional writes are the three Carafe flags;
       any other change is a regression.

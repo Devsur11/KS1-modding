@@ -12,8 +12,9 @@ evidence changes a diagnosis or a fix is verified.
   `new-navigation` kppmods extension. Final design uses the three real `T1`
   flag files (RAM-only is not viable for KPP's existence check), a `/mnt/us`
   backup with vfat-safe metadata sidecars, and a standalone `clear` recovery
-  script. The `new-navigation-ram` companion keeps the gate patch and
-  auto-restarts quickstepd. Real-device gesture navigation is user-confirmed.
+  script. The `new-navigation-ram` companion now patches only the library-rearch
+  gates and auto-restarts quickstepd. Real-device gestures, disable-to-stock and
+  re-enable-to-Carafe are confirmed.
 
 - [2026-12-02: KPP Mods scriptlet logo](2026-12-02-kppmods-logo.md) — imagegen
   caricature with DO NOT CROSS sign and scamazon wordmark. Portrait JPEG installed

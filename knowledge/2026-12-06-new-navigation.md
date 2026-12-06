@@ -97,10 +97,14 @@ The real-device enable/disable/re-enable test exposed two defects:
    is `9000 150 664` (`framework:javausers`). Fix: parse `/etc/group` for the
    group's gid.
 
-The deployed build at the time of the test still has the old `.so` and the gid
-0 sidecar; the fixes are committed locally and need one redeploy plus a repeat
-of the disable test. The re-enable path restored all three `T1` flags, the
-`Home` title and the quickstepd shim with `errors: 0`.
+The fixes were redeployed as build `20261207-003123` and the disable test was
+repeated. With the flags removed and KPP reloaded, the capture showed the
+classic stock UI (bottom Home/Library/Workspace/More bar, no Carafe rail);
+re-enabling restored the rail and the `Home` title. The regenerated backup
+contained `.absent` + `.meta` for all three with `9000 150 664`, and
+`kppmod status` reported `errors: 0`. Captures:
+`kppmods/.cache/nav/stock2-late-0-0.png` and
+`kppmods/.cache/nav/carafe2-late-0-0.png`.
 
 ## Extension
 
