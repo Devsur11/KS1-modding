@@ -50,6 +50,11 @@
       `new-navigation` restores the recorded state, and
       `sh /mnt/us/kppmods-navigation-flags.sh clear` removes all three flags
       even when kppmods is not running.
+- [ ] Redeploy the narrowed RAM patch (library-rearch gates only; stop forcing
+      the Carafe getters/feature IDs) and the `.meta` gid fix, then repeat the
+      disable test. The 2026-12-07 run removed the flags but the old RAM patch
+      kept the Carafe rail enabled; absent `.meta` recorded gid 0 instead of
+      150.
 - [ ] Re-run the `/var/local` before/after comparison after the legacy
       extension fixes. The only intentional writes are the three Carafe flags;
       any other change is a regression.

@@ -75,6 +75,33 @@ recording); ESLint passes on both UI entry points. Final real-device state:
 all three files contain `T1` with `0664 framework:javausers`, quickstepd maps
 `libkppmods-carafe-qsd.so`, and `kppmod status` reports `errors: 0`.
 
+### Disable test and RAM-patch scope (2026-12-07)
+
+The real-device enable/disable/re-enable test exposed two defects:
+
+1. **The RAM companion kept Carafe enabled after the flags were removed.**
+   With `new-navigation.enabled=false`, the three flags were removed and KPP
+   logged `Flag file /var/local/ENABLE_UX_REFRESH exists: no` and
+   `... ENABLE_KPP_CHROME exists: no`, but it still logged
+   `Group carafe precondition ENABLE_KPP_CHROME: enabled` and
+   `library_rearch: enabled`. The left Carafe rail stayed on screen; only the
+   top-bar `Home` title disappeared. Cause: `libkppmods-carafe-ram.so` patched
+   `isCarafeNavigationEnabled`/`isCarafeTaskSwitcherEnabled` and forced the
+   Carafe feature IDs in `getTreatment`, so the flags were no longer the only
+   switch.
+   Fix: the preload now patches only the library-rearch/FeatureUtils gates and
+   returns `T1` only for `AM_IGNITE_LIBRARY_REARCH_EINK_1291637`. The Carafe
+   getters and local feature IDs are left to the real flag files.
+2. **Absent-flag `.meta` recorded gid 0.** `id -g javausers` is invalid (that
+   is a group, not a user), so the sidecar was `9000 0 664`. The stock value
+   is `9000 150 664` (`framework:javausers`). Fix: parse `/etc/group` for the
+   group's gid.
+
+The deployed build at the time of the test still has the old `.so` and the gid
+0 sidecar; the fixes are committed locally and need one redeploy plus a repeat
+of the disable test. The re-enable path restored all three `T1` flags, the
+`Home` title and the quickstepd shim with `errors: 0`.
+
 ## Extension
 
 Added `kppmods/extensions/new-navigation/`:
