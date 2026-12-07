@@ -173,17 +173,17 @@ git -C kppmods branch -d kindle-modding/retitle-workplace
 ancestor of the feature branch.
 
 Current state: local `kppmods` has only `main` at `897130d`, tracking
-`fork/main`. The fork's `main` is at the same commit, so the parent pin remains
-valid and a fresh clone checks out the full extension set.
+`fork/main`. The fork also has only `main` at the same commit (the remote
+feature ref was deleted after the user ran the blocked command), so the parent
+pin remains valid and a fresh clone checks out the full extension set.
 
-The remote feature branch still exists at `897130d`; deleting a remote ref was
-blocked by the tool safety policy. Finish with:
+The remote feature branch deletion used:
 
 ```sh
 git -C kppmods push fork --delete feature/carafe-quick-settings
 ```
 
-The commit remains reachable from `main`, so deleting the ref loses nothing.
+The commit remains reachable from `main`, so deleting the ref lost nothing.
 
 ## Rollback
 
