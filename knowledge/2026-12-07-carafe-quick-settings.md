@@ -338,3 +338,7 @@ page remains titleless; the sidebar/footer still label it KPM manager. The
 remaining way to get a top-bar title would require adding the custom route to
 the native chrome profile config, which is a firmware/resource change and was
 not pursued.
+
+Code commit: `bfbe598` (KPM sidebar/layout/cleanup, 1.4.4). The Carafe
+quick-settings adapter and its `signatures.py`/`tables.inc` entries remain
+uncommitted for follow-up work. Knowledge commit: `38b1514`.
