@@ -426,7 +426,7 @@ the new runtime. Current state: runtime `runtime.sTRZty`, `kppImage` resolved to
 556, `quick-tools` active, native errors 0. Backup
 `backups/kindle-backup-20261207-185928.tgz`.
 
-Read-only capture `kppmods/.cache/final-qpanel-upright.png` shows six toggle
+Read-only capture `kppmods/.cache/tools/final-qpanel.png` shows six toggle
 slots (airplane, Bluetooth, dark mode, rotation lock, Sync, SSH) and the four
 shortcut tiles with Reload UI last. SSH is the stock external-link glyph in a
 filled circle because the KOReader server was running; Reload UI is the stock
@@ -439,6 +439,18 @@ Incident: the inline `data:` image build put `KPPMainAppV2` into a SIGABRT crash
 loop and raised Amazon's "Critical error troubleshooting" screen. The user
 recovered with a device restart; `quick-tools` had been disabled first. That
 build is not retained — stock app-asset glyphs are the supported path.
+
+## Workspace cleanup (2026-12-07)
+
+The reverse-engineering trees were removed after this work: `~/nav-analysis`
+(firmware images and extracted roots), `~/quick-notes-reference`,
+`~/quick-notes-native`, `~/kb-analyze`, the standalone `kindle-plus`/`kpp-5203`
+analysis dumps and most `kppmods/.cache` captures (10 GB inside WSL, 1.1 GB of
+Windows cache). The WSL distro now uses a sparse VHDX and was trimmed; C: free
+space went from ~4.3 GB to ~12.7 GB. The emulator runner, toolchains, Node 16 and
+the source/build trees were kept. The final panel capture and the framebuffer
+helpers remain in `kppmods/.cache/tools/`.
+
 
 
 
