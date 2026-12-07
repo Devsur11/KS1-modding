@@ -13,10 +13,11 @@ evidence changes a diagnosis or a fix is verified.
   Kindle+ filters). Native libs read a flat
   `/mnt/us/scribe-toolkit-settings.json` mirror; Carafe, Quick notes,
   Workspace, stylus keyboard and the five 2025 features are independently
-  gated. Deployed 2026-12-07 15:46 as a 12-option build with the Home
-  blockers; `workplace-tab` and the three merged blocker extensions are
-  deleted. A `$10`/`$11`/`$12` shell parsing bug in the settings writer was
-  found and fixed before the redeploy.
+  gated. Deployed 2026-12-07 16:18 as a 32-toggle build covering Alexa,
+  Carafe extras, Notebook Insights, Field Test, FastSync, GPC identity, weblab
+  groups and a dedicated notebook-migration toggle (off). `workplace-tab` and
+  the three merged blocker extensions are deleted. The settings writer now
+  takes a JSON payload; the earlier `$10` bug is eliminated.
 
 - [2026-12-07: Opt-in 2025 feature toggles in new-navigation](2026-12-07-new-navigation-feature-toggles.md)
   — extended `new-navigation` 1.1.0 with five off-by-default toggles for

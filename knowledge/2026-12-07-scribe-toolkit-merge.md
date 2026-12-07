@@ -148,14 +148,41 @@ values. Before the redeploy, the correct flat mirror was written to
 `/mnt/us/scribe-toolkit-settings.json` so the next KPP start stayed safe. The
 redeployed build carries the fixed script and the mirror is valid.
 
+## 32-toggle expansion (2026-12-07 16:18)
+
+Added a toggle for every remaining gap item:
+
+- Alexa: send docs, send notebooks, share, Alexa SVG assets
+- Carafe extras: Browse by widget, PDOC thumbnails, library genres, large font
+  tiers, dictionary from infocard
+- AI: Notebook Insights separated from AI handwriting
+- Weblab overrides: AI, search, cloud, Carafe, FastSync
+- Compatibility/experiments: GPC identity, Field Test menu, Workspace FastSync,
+  Library FastSync
+- Notebook migration: dedicated toggle patching both
+  `FeatureUtils::IsNotebooksMetadataMigrationEnabled` (`0x286a3ac`) and the
+  validation gate (`0x286a3d8`). Default off, one-way data change.
+
+Native additions: Alexa KFT/getters, `getPdocCoversEnabled`,
+`ENABLE_LIBRARY_GENRES`, Field Test getters, GPC helper + GPC/OG getters,
+Notebook Insights `getDynamicConfigValue`/`LIPC` interposers, and the five
+weblab groups in `carafe-ram`.
+
+`settings.sh` now takes a JSON payload instead of positional booleans, which
+removes the `$10` class of bug. All native readers still use the same flat
+mirror.
+
+Deployed at 16:18 as build `20261207-161851`, runtime `runtime.OycK5b`, backup
+`backups/kindle-backup-20261207-161851.tgz`. Native errors 0. Settings mirror
+has 32 keys; `notebookMigration`, GPC identity, FastSync, weblabs and all new
+features default false. Alexa SVGs uploaded to `/mnt/us/Alexa_*.svg`. The
+migration toggle was left off, so the legacy notebooks were not migrated.
+
 ## Remaining checks
 
-- Open **Settings → Mods → Scribe Toolkit** and confirm the twelve toggles and
+- Open **Settings → Mods → Scribe Toolkit** and confirm the 32 toggles and
   Apply & Reload UI render.
-- Visually confirm the Home blockers: no Recently added x, no Home ad cards,
-  no Kindle+ campaign banners.
-- Toggle one 2025 feature, press Apply & Reload UI, and verify the mirror and
-  KFT files change and the feature appears.
-- The old source directories (`home-quick-notes`, `stylus-keyboard`,
-  `new-navigation`, `new-navigation-ram`) remain in the workspace but are not
-  in `release.json`; remove them after the merged extension is accepted.
+- Visually confirm the Home blockers still work.
+- If notebook migration is wanted, back up `ksdk.content.db*` and
+  `ksdk.asset.db*`, enable the toggle, apply, and inspect aggregate counts and
+  notebook visibility.
