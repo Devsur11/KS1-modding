@@ -285,8 +285,9 @@ ssh ... 'cd /mnt/us/.notebooks; for f in */nbk; do echo -n $f; echo -n :; stat -
 scp ... root@<kindle>:/var/local/ksdk.content.db /var/local/ksdk.asset.db .
 python - <<'EOF'   # unwrap fingerprints, then sqlite3
 EOF
-# full Ion decode of one notebook (kfxlib)
-wsl -e python3 /mnt/c/.../inspect_nbk.py
+# full Ion decode of a notebook (kfxlib), one fingerprinted nbk per argument:
+#   kppmods/.cache/tools/inspect-nbk.py  (kept locally, not committed)
+wsl -e python3 /mnt/c/Users/<you>/Desktop/kindle-modding/kppmods/.cache/tools/inspect-nbk.py
 ```
 
 Useful one-liners inside the spoold copies: `pragma user_version` (0 vs 45),
