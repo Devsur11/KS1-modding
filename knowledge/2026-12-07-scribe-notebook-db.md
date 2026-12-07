@@ -322,3 +322,9 @@ Useful one-liners inside the spoold copies: `pragma user_version` (0 vs 45),
   `lua/scribenative.lua`.
 - This device: 5.20.3, `KPPMainAppV2` 56646064 B dated 2026-11-27; `.notebooks`
   = 65 `nbk` files, 68 directories.
+
+## 9. Commit
+
+Knowledge-only change; no code was modified. This note and the README index entry
+were committed as `4ce5195` ("Document Scribe notebook storage: legacy catalog vs
+asset DB").
