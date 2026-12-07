@@ -172,7 +172,13 @@ monorepo's duplicate package names; always use the standalone flow below).
   react-kindle apps: Node 16.20.2 ONLY (`~/node16`), Metro 0.66 breaks on new
   Node. Wrong Node is still the #1 failure.
 
-## Emulator loop (Scribe 1, fw 5.20.1) — prefer over device deploys
+## Emulator loop (Scribe 1, fw 5.20.3) — last resort
+
+The user considers this emulator too slow for routine work: prefer decompiled
+reference and targeted real-device tests, and use the emulator only when those
+cannot answer the question. The old 5.20.1 instance (`scribe1-5201`) and its
+firmware profile/base image were removed on 2026-12-07; only the 5.20.3 instance
+remains.
 
 Runner checkout is `~/eink-emulator` (WSL); the Windows `eink-emulator\` copy is
 the pristine record. Known deviations baked into the runner, do not "fix":
@@ -186,16 +192,18 @@ the pristine record. Known deviations baked into the runner, do not "fix":
   binary is `kindletool.real`. KindleTool fatals on `freopen(NULL,stdin)`
   under headless `wsl --exec` (see `wsl-kindletool-wrapper.sh`).
 
-Instance `scribe1-5201` (`--model kindle-scribe-1 --profile dvt`, stock +
-auto-opkg, no `--jbsh`). Currently RUNNING headless (QMP + serial sockets).
-SSH `root@127.0.0.1:4022`, key `~/eink-emulator/build/ssh/id_ed25519`
-(`scp` needs `-O`). QMP ports 4022/4023 deliberately avoid the real Kindle's
-2222. `run` blocks forever — it ends only via `eink-qmp.py ... quit`.
-- Deploy: `kindle-deploy.sh --host 127.0.0.1 --port 4022 --user root
+Instance `scribe1-5203dl` (`--model kindle-scribe-1 --profile dvt`, stock +
+auto-opkg, no `--jbsh`), firmware 5.20.3. It is not running by default; start it
+with `run scribe1-5203dl`. SSH `root@127.0.0.1:4042`, key
+`~/eink-emulator/build/ssh/id_ed25519` (`scp` needs `-O`); QMP socket
+`~/eink-emulator/machines/scribe1-5203dl/scribe1-5203dl.qmp.sock`. Ports 4042/4043
+deliberately avoid the real Kindle's 2222. `run` blocks forever — it ends only
+via `eink-qmp.py ... quit`.
+- Deploy: `kindle-deploy.sh --host 127.0.0.1 --port 4042 --user root
   --key ~/eink-emulator/build/ssh/id_ed25519 --target kindlehf`.
   Backup/links/scriptlet logic is target-agnostic.
 - Verify: `kppmod status` (all packages, native errors 0), then
-  `eink-qmp.py --machine scribe1-5201 screendump /tmp/x.ppm` +
+  `eink-qmp.py --machine scribe1-5203dl screendump /tmp/x.ppm` +
   `convert-shot.py` → PNG. Always PPM — this QEMU build has no libpng, so
   the PNG path errors out.
 - `kppmod status`/`list` print EMPTY while the broker is still preparing
@@ -205,12 +213,11 @@ SSH `root@127.0.0.1:4022`, key `~/eink-emulator/build/ssh/id_ed25519`
 - After guest reboot: re-run activate + `kppmods-start` (or the KPP Mods
   scriptlet). Instance persists on disk. Throwaway runs:
   `run NAME --headless -- -snapshot`.
-- The guest is 5.20.1 (libc 2.35) — the same Bootlin kindlehf build as the
-  real device deploys unchanged. Verified 2026-11-08: 13/13 extensions,
-  retitled Workplace footer, zero native errors (see `emu-home2.png`).
+- The guest is 5.20.3 (libc 2.35) — the same Bootlin kindlehf build as the
+  real device deploys unchanged.
 - Graphical runs: QEMU was rebuilt with SDL (`wsl-emu-sdl.sh`, needs
   `SDL2-devel` + reconfigure). `Emu-Graphical.ps1` opens the instance in a
-  WSLg window (keeps 4022/4023 so agents can still SSH while you watch).
+  WSLg window (keeps 4042/4043 so agents can still SSH while you watch).
 
 ## Verification checklist (both tracks)
 
