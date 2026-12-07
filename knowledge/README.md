@@ -6,6 +6,19 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-12-07: Scribe notebook storage, legacy vs asset DB](2026-12-07-scribe-notebook-db.md)
+  — the notebook **file** format did not change: still one fingerprint-wrapped
+  KDF `nbk` (SQLite + Ion, `db.schema` 1) per notebook in
+  `/mnt/us/.notebooks/<id>/`, with `thumbnails/`, `page_cache/` and
+  `actions.log`. The catalog did: notebooks were only in
+  `/var/local/ksdk.content.db` (`Nodes.node_type` + `NodeRelations`,
+  `user_version` 0) and are now also in `/var/local/ksdk.asset.db`
+  (`Nodes.TYPE`, 49 columns, `Folders`/`Tags`, `user_version` 45) alongside
+  books, i.e. one asset repository replacing `cc.db` + `ksdk.content.db`.
+  Records the column/JSON field mapping, the live double write, the
+  un-backfilled legacy rows and the duplicated `<user-folder> (1)` folder, and why
+  a downgrade keeps every notebook but loses asset-only data (and Quick notes).
+
 - [2026-12-07: Carafe quick settings and KPM sidebar](2026-12-07-carafe-quick-settings.md)
   — Carafe quick-settings toggles/shortcuts, the KPM manager entry, and the
   sidebar fix: the expanded rail uses a separate nav tree with no `nav-group`,
