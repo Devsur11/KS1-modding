@@ -53,7 +53,7 @@ recorded by commit; edit them inside their own checkouts.
 
 | Path | Role |
 | --- | --- |
-| `kppmods/` | Submodule: framework, extensions, build system (fork branch `feature/carafe-quick-settings`) |
+| `kppmods/` | Submodule: framework, extensions, build system (fork branch `main`) |
 | `eink-opkg-beta/` | Submodule: opkg bootstrap + `kindlehf`/`kindlepw2`/`kindle5` feeds |
 | `react-kindle/` | Submodule: component toolkit |
 | `eink-emulator/` | Submodule: optional emulator reference (WSL runner is a separate clone at `~/eink-emulator`) |

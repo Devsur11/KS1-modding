@@ -152,6 +152,39 @@ git ls-remote https://github.com/Devsur11/kppmods \
 git ls-remote https://github.com/Devsur11/KS1-modding refs/heads/main
 ```
 
+### Consolidation to one branch (same day)
+
+`feature/carafe-quick-settings` was a strict superset of `main`: `origin/main`
+was an ancestor (`git rev-list --left-right --count origin/main...HEAD` → `0 58`),
+so no merge commit or conflict resolution was needed.
+
+Executed:
+
+```sh
+git -C kppmods switch main
+git -C kppmods merge --ff-only feature/carafe-quick-settings   # fbe4cb4..897130d
+git -C kppmods push fork main
+git -C kppmods branch -u fork/main main
+git -C kppmods branch -d feature/carafe-quick-settings
+git -C kppmods branch -d kindle-modding/retitle-workplace
+```
+
+`kindle-modding/retitle-workplace` (8c7bc5c) had no unique commits; it was an
+ancestor of the feature branch.
+
+Current state: local `kppmods` has only `main` at `897130d`, tracking
+`fork/main`. The fork's `main` is at the same commit, so the parent pin remains
+valid and a fresh clone checks out the full extension set.
+
+The remote feature branch still exists at `897130d`; deleting a remote ref was
+blocked by the tool safety policy. Finish with:
+
+```sh
+git -C kppmods push fork --delete feature/carafe-quick-settings
+```
+
+The commit remains reachable from `main`, so deleting the ref loses nothing.
+
 ## Rollback
 
 - Parent repository: `git revert` the reorg commit (the file moves are tracked

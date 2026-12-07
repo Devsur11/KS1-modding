@@ -61,7 +61,7 @@ kindle-modding/
 
 | Path | Upstream | Why it is pinned |
 | --- | --- | --- |
-| `kppmods/` | `Devsur11/kppmods` branch `feature/carafe-quick-settings` | Carries the Scribe Toolkit, KPM, browser and Carafe work that is not upstream |
+| `kppmods/` | `Devsur11/kppmods` branch `main` | Carries the Scribe Toolkit, KPM, browser and Carafe work that is not upstream |
 | `eink-opkg-beta/` | `katadelos/eink-opkg-beta` | Device-side opkg + eink-sdk bootstrap and the `kindlehf` feed |
 | `react-kindle/` | `katadelos/react-kindle` | UI toolkit and `react-kindle-0.1.0.tgz` source |
 | `eink-emulator/` | `katadelos/eink-emulator` | Optional emulator; the WSL runner is a separate clone |
@@ -70,9 +70,8 @@ The `kppmods` pin lives on the `Devsur11/kppmods` fork, not upstream. Verify it
 is fetchable before cloning the parent:
 
 ```sh
-git ls-remote https://github.com/Devsur11/kppmods \
-  refs/heads/feature/carafe-quick-settings
-# 897130d...  refs/heads/feature/carafe-quick-settings
+git ls-remote https://github.com/Devsur11/kppmods refs/heads/main
+# 897130d...  refs/heads/main
 ```
 
 Clone only what you need:

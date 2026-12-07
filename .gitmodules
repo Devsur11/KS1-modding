@@ -10,3 +10,4 @@
 [submodule "kppmods"]
 	path = kppmods
 	url = https://github.com/Devsur11/kppmods
+	branch = main

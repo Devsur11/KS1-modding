@@ -6,7 +6,7 @@ Parent repository: `https://github.com/Devsur11/KS1-modding`.
 
 | Path | URL | Branch / role |
 | --- | --- | --- |
-| `kppmods/` | `https://github.com/Devsur11/kppmods` | `feature/carafe-quick-settings` |
+| `kppmods/` | `https://github.com/Devsur11/kppmods` | `main` |
 | `eink-opkg-beta/` | `https://github.com/katadelos/eink-opkg-beta` | `main` |
 | `react-kindle/` | `https://github.com/katadelos/react-kindle` | `main` |
 | `eink-emulator/` | `https://github.com/katadelos/eink-emulator` | `main` (optional) |
@@ -45,10 +45,10 @@ The parent submodule points at the fork, not upstream. Changes must be pushed
 there before anyone can clone:
 
 ```sh
-git -C kppmods checkout feature/carafe-quick-settings
+git -C kppmods switch main
 git -C kppmods add -A
 git -C kppmods commit -m "describe the change"
-git -C kppmods push -u fork feature/carafe-quick-settings
+git -C kppmods push fork main
 cd ..              # back to the workspace
 git add kppmods
 git commit -m "kppmods: update fork pin"
@@ -185,7 +185,7 @@ Kindle.
 
 | Submodule | Commit | Notes |
 | --- | --- | --- |
-| `kppmods` | `897130d` | Fork branch `feature/carafe-quick-settings` |
+| `kppmods` | `897130d` | Fork branch `main` |
 | `eink-opkg-beta` | `dc1521b` | `main` |
 | `react-kindle` | `158ba72` | `main` |
 | `eink-emulator` | `d14ba32` | `main` (optional) |

@@ -11,8 +11,9 @@ evidence changes a diagnosis or a fix is verified.
   `eink-opkg-beta`, `react-kindle` and `eink-emulator` are submodules; scripts
   moved under `scripts/{windows,build,device,emulator,lib,tools}`; `README.md`
   plus `docs/01..10` cover the whole chain. Records the kppmods fork step
-  (58 commits on `feature/carafe-quick-settings` had to be pushed to
-  `Devsur11/kppmods`), the stale `dist` warning, and the fact that only
+  (58 commits on `feature/carafe-quick-settings` were pushed to
+  `Devsur11/kppmods`, then fast-forwarded to `main` and consolidated to one
+  branch), the stale `dist` warning, and the fact that only
   `release.json` extensions are built (`epub` is separate,
   `navigation-labels` is empty).
 
