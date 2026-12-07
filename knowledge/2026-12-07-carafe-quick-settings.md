@@ -1,0 +1,219 @@
+# Carafe quick settings: SSH, KPM manager, reload UI (2026-12-07)
+
+Running notes for the emulator-only Carafe integration work. Branch:
+`feature/carafe-quick-settings` in `kppmods` (root repo branch creation is
+blocked by the read-only `.git` sandbox; notes live here).
+
+## Objective
+
+On the 5.20.3 Carafe UI in the QEMU emulator only:
+
+1. Add an SSH toggle to the **first** quick-settings row, next to Sync.
+2. Add a **KPM manager** entry to the Carafe side bar that opens the existing
+   `kindle-package-manager` UI.
+3. Optionally add a **Reload UI** entry to the second quick-settings row.
+
+Constraints: no real Kindle connection/deploy (no port 2222, no device
+writes); no `release.json` changes; RAM-only for the new quick-settings and
+sidebar extensions; no broad libc hooks; SSH off by default and never
+persistent; key-only/USB-only auth. The existing `new-navigation` flags
+extension is the prerequisite for Carafe and may write its three flags in the
+emulator's `/var/local`.
+
+## Environment
+
+- Emulator instance `scribe1-5203dl`, firmware 5.20.3, QEMU headless.
+- SSH `root@127.0.0.1:4042`, key `~/eink-emulator/build/ssh/id_ed25519`.
+- QMP `~/eink-emulator/machines/scribe1-5203dl/scribe1-5203dl.qmp.sock`.
+- Current emulator runtime was an older build: no `new-navigation`,
+  `new-navigation-ram`, `navigation-labels`, `home-quick-notes` or KPM.
+- Emulator had been hibernated; `powerd` and `pillow` were restarted. Screen
+  still shows the screensaver because KPP/UI has not redrawn.
+
+## Findings so far
+
+- `kppmod status` on the emulator: 18 packages, `quick-tools` and
+  `fake-registration` present, but the Carafe navigation extensions are not.
+- `host.js` in the deployed runtime was mode `0600 root:root`, so KPP (uid
+  9000) logged `cannot read script` and the UI bootstrap failed. Chmod to 0755
+  on the emulator; the workspace build must preserve readable modes.
+- KPP 5.20.3's `kppmainapp.conf` is the Upstart job that launches
+  `/app/bin/KPPMainApp` with the kppmods `LD_PRELOAD`. `initctl restart
+  kppmainapp` restarts it without a reboot.
+- The quick-settings data path is native (`KPPSettings` /
+  `QuickSettingsDataProvider`), but the visible panel is the React Native
+  `settingsWindow` (module 2773) and the `widgetRow` component (module 2782).
+  `widgetRow.render()` calls `renderAirplane`, `renderBluetooth`,
+  `renderDarkMode`, `renderOrientationLock`, `renderSync`, `renderSettings`,
+  `renderKPPDebugMenu`, `renderK4K`, `renderSS`. The row is a flex-wrap `View`,
+  so the first/second row is a layout result, not an explicit array split.
+- The generic widget view is module 2784 and expects `widgetName`,
+  `widgetText`, `widgetStatus`, `widgetStyle`, `onWidgetPress`,
+  `is2xScalingSupported`; its icon comes from `WidgetMap[widgetName][status]`.
+  The existing `quick-settings` adapter can inject into this API.
+- Carafe's vertical sidebar is module 2827. Its default export is a function
+  component (`kpp-sidebar`, `collapsedNavSection`, `sidebarConnections`) and
+  renders the profile, Home, Library, Workspace, Store and Settings nav
+  buttons. The main app reads `module.default` at render time, so wrapping
+  that property is a viable RAM-only hook.
+- A new `carafeSidebar` signature was added to `tools/hermes/signatures.py`,
+  `tables.inc` was regenerated, and the resolver confirms
+  `carafeSidebar: 2827` on the 5.20.3 bundle.
+- `quick-tools` now marks SSH `slot: "afterSync"` and Reload UI
+  `slot: "end"`. The adapter wraps `renderSync`/`renderSS` for Carafe and
+  keeps the old append path for older firmware.
+- `kindle-package-manager` now uses title `KPM manager`, `footer: true`, and
+  wraps the Carafe sidebar default export to add a KPM nav button that opens
+  `KPP_MOD_KINDLE_PACKAGE_MANAGER_MANAGER`.
+- The emulator has no `/var/local/kmc/bin/kpm`; the KPM package is therefore
+  unavailable. A stub executable is needed only to let the extension activate
+  and render its UI on the emulator. The real Kindle already has KPM.
+- Emulator boot recovery: a guest `reboot` left the UI wedged and a cold QEMU
+  boot then deadlocked in the emulator-only guest override
+  `/etc/init/qemu-usb-network.conf`. Its script calls
+  `initctl emit qemu_usb_network_ready` without `--no-wait` from inside a task;
+  Upstart waits for the task while the task waits for the event, so
+  `filesystems_setup`/`system_setup` never complete. The stock helper
+  `/etc/upstart/functions:f_emit` uses `initctl emit --no-wait`.
+  Workaround: remount `/` rw, patch both copies of the override to
+  `initctl emit --no-wait qemu_usb_network_ready`, remount ro, then power-cycle
+  QEMU. The machine overlay was also reset to its prepared image after the
+  partial boot left `appmgrd`/`deviced` in a binder crash loop.
+
+## Plan / next steps
+
+1. Wait for the 5.20.3 emulator UI after the recovery reboot (15-20 min), then
+   activate the runtime and deploy the new build.
+2. Create the emulator-only KPM stub at `/var/local/kmc/bin/kpm` so the KPM
+   extension activates; enable `new-navigation`, `new-navigation-ram`,
+   `fake-registration`, `quick-tools` and `kindle-package-manager`.
+3. Verify the SSH widget sits next to Sync, the Reload UI widget is in the
+   second row, and the KPM manager button appears in the Carafe sidebar.
+4. Record screenshots and runtime logs; keep everything RAM-only apart from
+   the expected three Carafe flags and the emulator test stub.
+
+## Test status (2026-12-07)
+
+- The reset prepared image boots to the Carafe Home. The sidebar, Home title,
+  quick-settings grid icon and fake-registration Home all rendered.
+- The runtime was deployed with `fake-registration`, `new-navigation`,
+  `new-navigation-ram`, `quick-tools`, `home-quick-notes` and the KPM stub.
+  Native status shows `fake-registration`, `home-quick-notes`,
+  `new-navigation-ram` and `statusbar` active with zero errors.
+- The three Carafe flags were written (`T1T1T1`, framework:javauser, 0664) and
+  KPP reports `UcmContentController: IsLibraryRearchitectureEnabled = 1`.
+- The first swipe down from the top edge opens the Carafe **navigation tour**
+  ("Navigating your Kindle", 1/3, Next), not the quick-settings panel. The tour
+  is a native `KPPDialog`/overlay that did not accept QMP touch taps at the
+  Next button; it survived `pillow` and KPP restarts. `chromeVersionOnLastBoot`
+  was changed from 0 to 2 but the tour still appeared.
+- The tour is driven by `TutorialFrameworkModule` /
+  `TutorialDataProvider.checkAndInvokeTutorialIfRequired` and the
+  `homeapp.tutorial.navigating.*` resources. The `dcd`
+  `tutorial.jits.per.session` property was set to 0 in the emulator's
+  `appreg.db`/`sysreg.db` as a test-only workaround, but the KPP app still
+  came back blank after the restart, so the workaround was not validated.
+- The KPM extension was disabled during isolation because a KPP crash report
+  (`core_stackwalk`, pid 17111) appeared after the Home/sidebar rendered. The
+  crash is not yet attributed; the quick-settings adapter and the KPM sidebar
+  wrapper are the two new JS hooks to bisect. With KPM disabled, KPP restarted
+  but the Home content later blanked after a `pillow` restart. A later KPP
+  restart (pid 27444) had zero native errors and logged `ChromeV2` plus
+  `TutorialFrameworkModule`, but never drew the Home content; only the top
+  status bar and chevron were visible.
+- The blank/failed KPP is not caused by the new JS extensions alone. With
+  `quick-tools`, `kindle-package-manager`, `home-quick-notes` and
+  `new-navigation-ram` all disabled (only `fake-registration` active), KPP
+  still failed to draw the Home. Its own `NativeThreadFreezeDetection` killed
+  the process after ten minutes: the main native thread was stuck in
+  `NativeMethod:UIManager:manageChildren` / `CollectWidgetInfo` /
+  `QuickSettingsDataProvider:isVoiceViewActive`, and `WidgetizationUtils`
+  reported `Widget query did not complete within 5000ms`. The appmgrd
+  `Application Error` dialog is a stale overlay from those failed launches.
+- The guest image was reset again to its prepared state after the repeated
+  KPP freezes, to get a clean baseline before re-testing the extensions.
+- Not yet verified visually: SSH toggle next to Sync, Reload UI in row 2, KPM
+  manager sidebar button, and SSH on/off behavior.
+
+## Commits
+
+- `d1b3578` Add Carafe quick-settings slots for extension widgets
+- `2614451` Add KPM manager entry to the Carafe sidebar
+- `df21957` Resolve the Carafe sidebar module by signature
+
+Root-repo commit is blocked by the read-only `.git` sandbox; this note is
+updated in the working tree.
+
+## Real Kindle deploy (2026-12-07)
+
+Deployed build `20261207-064136` to the real Scribe 1 (firmware 5.20.3,
+`root@<kindle-ip>:2222`, key `~/.ssh/id_ed25519_kindle`) with no reboot.
+Backup: `backups/kindle-backup-20261207-064136.tgz` (plus device-side
+`/mnt/us/.eink-sdk-backup-20261207-064136`).
+
+Post-deploy `kppmod status`:
+
+- runtime `runtime.qwelab`, `pending_jobs []`, native `errors: 0`;
+- `script evaluated` for `ui-host`, `quick-tools`, `kindle-package-manager`,
+  `new-navigation`, `new-navigation-ram`, `home-quick-notes` and the rest;
+- `carafeSidebar` resolved to module `2827`;
+- `quick-tools` and `kindle-package-manager` are active, so the quick-settings
+  SSH/Reload widgets and the KPM sidebar entry are installed in RAM.
+
+The real device still has the three Carafe flags and KPM installed. The user
+is testing the visible UI; no device reboot was performed.
+
+## Failed approaches
+
+- QMP `input-send-event` key: no input handler for key events on this machine.
+- `powerd wakeUp`: property does not exist in 5.20.3; `powerd state` is
+  `active` after restart but the framebuffer still shows the screensaver.
+
+## Wrong component target (2026-12-07, emulator 5.20.3)
+
+The first real-device test of build `20261207-064136` reported "nothing
+changed". Static inspection of the 5.20.3 bundle explains it: the adapters
+patched the wrong Carafe surfaces.
+
+- The Carafe quick-settings panel is module **2815**
+  (`QuickActionsWindow`). Its render composes four children: header
+  (2816), toggles (2821), sliders, shortcuts (2825).
+- The old adapter patched `widgetRow.renderSync` / `renderSS` (module 2782,
+  classic flat row). Carafe never calls those, so the extension widgets were
+  installed but never rendered.
+- Quick-settings toggles are module **2821**: a `createClass` component that
+  renders `View testID="quickactions.toggles"` with stock children
+  airplane/bluetooth/nightmode/orientationLock/sync (sync last). Wrapping the
+  prototype `render` and appending into that View puts an item after Sync.
+- Shortcuts are module **2825**, exported through `React.memo`. The parent
+  reads `.default.type` during render, so replacing `exported.type` with a
+  wrapper that calls the original function and appends to
+  `View testID="quickactions.shortcuts"` works without replacing the memo.
+- The Carafe sidebar is module **2827**, but `default` is a **memo object**,
+  not a function. The previous KPM wrapper called `Original(props)` where
+  `Original` was the memo object, which throws. The wrapper must unwrap
+  `exported.type`. Its collapsed nav group is
+  `testID="kpp-sidebar-nav-group"` and the stock children are NavButton
+  elements with `iconType`/`onPress`, so cloning one as the template is valid.
+
+New signatures (all verified unique against the decompiled bundle with a
+per-module string-set scan):
+
+- `carafeQuickActionsWindow`: `quickactions.window.content`,
+  `quickactions.window.scrollview`, `quickactions.divider.slider-top` → 2815
+- `carafeQuickActionsToggles`: `quickactions.toggles`, `quickactions.toggle.`,
+  `settings.quickactions.toggle.inProgress` → 2821
+- `carafeQuickActionsShortcuts`: `quickactions.shortcuts`,
+  `settings.quickactions.shortcut.`, `KPP_AMAZON_KIDS` → 2825
+- existing `carafeSidebar`: `collapsedNavSection`, `collapsedTopSection`,
+  `sidebarConnections` → 2827
+
+The qualified quick-tools slots were already `afterSync` (SSH) and `end`
+(Reload UI); they now map to the toggles and shortcuts rows respectively.
+The KPM sidebar wrapper now handles both plain function exports and memo
+objects, and restores the original on dispose.
+
+Emulator input note: `touch` is a one-shot Upstart task; `stop/waiting` is
+normal. The `powerd` LIPC properties time out while it is wedged; restarting
+`powerd` and tapping the screen wakes the framebuffer. Do not reset the guest
+for a blank screen before checking this.

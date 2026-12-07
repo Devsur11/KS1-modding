@@ -6,6 +6,37 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-12-07: Merge upgrader, pen keyboard and new navigation](2026-12-07-scribe-toolkit-merge.md)
+  — consolidated `home-quick-notes`, `stylus-keyboard`, `new-navigation` and
+  `new-navigation-ram` into one **Scribe Toolkit** (ID `scribe-toolkit`, v2.0.0)
+  with twelve off/on option toggles (including Recently added x, Home ads and
+  Kindle+ filters). Native libs read a flat
+  `/mnt/us/scribe-toolkit-settings.json` mirror; Carafe, Quick notes,
+  Workspace, stylus keyboard and the five 2025 features are independently
+  gated. Deployed 2026-12-07 15:46 as a 12-option build with the Home
+  blockers; `workplace-tab` and the three merged blocker extensions are
+  deleted. A `$10`/`$11`/`$12` shell parsing bug in the settings writer was
+  found and fixed before the redeploy.
+
+- [2026-12-07: Opt-in 2025 feature toggles in new-navigation](2026-12-07-new-navigation-feature-toggles.md)
+  — extended `new-navigation` 1.1.0 with five off-by-default toggles for
+  notebook templates, the new notebook flow, link preview, AI handwriting and
+  AI search. Adds a KPP module that writes the stock KFT toggle files and
+  patches the matching getters, plus a settings page and font install step.
+  Local lint/build/fixture tests pass; not deployed. Records the exact 5.20.3
+  symbols, the preserved `hw_fonts*.f32bin` (already extracted), and the
+  blocked 12.3 GB WSL cleanup list.
+
+- [2026-12-07: Scribe2025UI vs workspace new navigation](2026-12-07-scribe2025ui-comparison.md)
+  — compared the GitHub plugin (`v2.0.0-r26`) with the workspace Carafe work on
+  the exact 5.20.3 binary. All plugin signature patches match uniquely except
+  the notebook "migration" patch, which targets the 0x3e validation gate, not
+  the 0x3d migration gate. The plugin's 42 provider wrappers are already
+  defined in `KPPMainAppV2` (so the preload copies cannot win), and its JS
+  weblab hooks target `Weblab`/`KPPWeblab` rather than the real
+  `KPPWeblabProvider`. Records the notebook and feature inventories and the
+  rollback/blast-radius differences.
+
 - [2026-12-06: New navigation on Scribe 2022](2026-12-06-new-navigation.md)
   — compared both 5.20.3 recovery images; UI bytecode/native host are identical,
   located the Carafe feature IDs and local weblab override files, and built the

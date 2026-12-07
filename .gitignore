@@ -8,3 +8,5 @@ node_modules/
 # Device dumps (kept on disk + device-side backups, not in git)
 backups/
 eink-emulator/
+# Firmware packages kept locally, not source
+New-navigation/
