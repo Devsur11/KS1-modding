@@ -1,0 +1,107 @@
+# Kindle Scribe 1 modding workspace
+
+A reproducible workspace for turning a Kindle Scribe (1st generation, firmware
+5.20.x) into a fully customised **KPP Mods** device: Scribe Toolkit (Carafe
+navigation, Home Quick notes, Workspace folders, stylus keyboard and the 2025
+feature toggles), Kindle Package Manager, unlocked browser downloads, EPUB
+reader, Home cleanup, quick settings and the build/deploy/backup tooling that
+keeps all of it working.
+
+Everything needed after the device is ready is pinned here: upstream projects
+are git submodules, the build is scripted, and `docs/` explains each step in
+order instead of skipping straight to a deploy command.
+
+## Documentation
+
+Read in order. Every page is written so a fresh machine can follow it.
+
+| Step | Document | What it covers |
+| --- | --- | --- |
+| 1 | [docs/01-prerequisites.md](docs/01-prerequisites.md) | Device, host and account requirements |
+| 2 | [docs/02-host-setup.md](docs/02-host-setup.md) | Windows + WSL Fedora (or Linux), Node, Python |
+| 3 | [docs/03-toolchain.md](docs/03-toolchain.md) | ARM hard-float toolchain and the glibc ceiling |
+| 4 | [docs/04-device-sdk.md](docs/04-device-sdk.md) | eink-sdk/opkg on the Kindle |
+| 5 | [docs/05-build.md](docs/05-build.md) | Building the kindlehf payload |
+| 6 | [docs/06-deploy.md](docs/06-deploy.md) | Backup, deploy, activate and verify |
+| 7 | [docs/07-extensions.md](docs/07-extensions.md) | Every extension and its prerequisites |
+| 8 | [docs/08-emulator.md](docs/08-emulator.md) | Optional emulator loop |
+| 9 | [docs/09-troubleshooting.md](docs/09-troubleshooting.md) | Symptom → cause → fix |
+| 10 | [docs/10-reference.md](docs/10-reference.md) | Paths, environment variables, script index |
+
+`knowledge/` is the engineering log: dated notes with evidence, failed
+approaches and verified fixes. Read the relevant note before re-investigating
+a problem.
+
+## Repository layout
+
+```text
+kindle-modding/
+├─ README.md                  ← you are here
+├─ AGENTS.md                  agent/operator rules (read before changing anything)
+├─ docs/                      step-by-step documentation
+├─ scripts/
+│  ├─ windows/                PowerShell entry points (call WSL)
+│  ├─ build/                  host setup, toolchains, cross-build
+│  ├─ device/                 backup, deploy, device cleanup
+│  ├─ emulator/               optional QEMU loop
+│  ├─ tools/                  screenshot conversion, kindletool wrapper
+│  └─ lib/kindle-env.sh       shared paths + SSH/toolchain helpers
+├─ tests/                     offline fixtures
+├─ knowledge/                 dated engineering notes
+├─ vendor/                    packed react-kindle tarball
+├─ kppmods/                   submodule: framework, extensions, build
+├─ eink-opkg-beta/            submodule: opkg bootstrap + package feeds
+├─ react-kindle/              submodule: component toolkit
+└─ eink-emulator/             submodule: emulator (optional)
+```
+
+`backups/`, `.venv/`, `node_modules/`, `.cache/` and `out/` are local only.
+
+## Submodules
+
+| Path | Upstream | Why it is pinned |
+| --- | --- | --- |
+| `kppmods/` | `Devsur11/kppmods` branch `feature/carafe-quick-settings` | Carries the Scribe Toolkit, KPM, browser and Carafe work that is not upstream |
+| `eink-opkg-beta/` | `katadelos/eink-opkg-beta` | Device-side opkg + eink-sdk bootstrap and the `kindlehf` feed |
+| `react-kindle/` | `katadelos/react-kindle` | UI toolkit and `react-kindle-0.1.0.tgz` source |
+| `eink-emulator/` | `katadelos/eink-emulator` | Optional emulator; the WSL runner is a separate clone |
+
+> **Before publishing:** the `Devsur11/kppmods` fork must exist on GitHub and
+> contain branch `feature/carafe-quick-settings` at commit `897130d`. Until it
+> is created and pushed, a fresh clone cannot fetch the kppmods submodule.
+> See [docs/10-reference.md](docs/10-reference.md#101-submodule-workflow).
+
+Clone only what you need:
+
+```sh
+git clone <this-repo> kindle-modding
+cd kindle-modding
+git submodule update --init kppmods eink-opkg-beta react-kindle
+```
+
+Do **not** use `--recursive`: the emulator submodule has its own QEMU
+submodule that needs the runner-specific commit (see
+[docs/08-emulator.md](docs/08-emulator.md)). Initialize `eink-emulator` only
+when you actually need it.
+
+## Quick reference
+
+| Task | Command |
+| --- | --- |
+| Install host dependencies (WSL Fedora) | `bash scripts/build/wsl-install-deps.sh` |
+| Install the Bootlin toolchain | `bash scripts/build/wsl-fetch-bootlin.sh && bash scripts/build/wsl-wire-bootlin.sh` |
+| Build kindlehf (WSL) | `bash scripts/build/build-kindlehf.sh --target kindlehf --sync-from-windows` |
+| Build kindlehf (Windows) | `.\scripts\windows\Build-Kindlehf.ps1 -SyncFromWindows` |
+| Back up the device | `.\scripts\windows\Kindle-Backup.ps1` |
+| Deploy (auto-backup) | `.\scripts\windows\Kindle-Deploy.ps1` |
+| Device status | `ssh ... '. /var/local/kindle-opkg/env; kppmod status'` |
+| Re-activate after reboot | `sh /mnt/us/.eink-sdk/control/activate && /var/run/eink-sdk/usr/bin/kppmods-start` |
+| Run the emulator | `.\scripts\windows\Emu-Graphical.ps1` |
+
+## What this repository deliberately does not contain
+
+- Device provisioning that happens before this workspace (see
+  [docs/01-prerequisites.md](docs/01-prerequisites.md)).
+- The private eink-sdk used for host-side IPK packaging. Direct-copy deploy
+  does not need it; `docs/05-build.md` explains the difference.
+- Firmware images, device backups or account credentials.

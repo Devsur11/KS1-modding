@@ -1,12 +1,11 @@
-# Nested checkouts have their own repos (kppmods work is committed on
-# branch kindle-modding/retitle-workplace inside kppmods/).
-kppmods/
-react-kindle/
-# Regenerable environments and outputs
+# Local, machine-specific state
 .venv/
 node_modules/
-# Device dumps (kept on disk + device-side backups, not in git)
+.cache/
+out/
+
+# Device backups and dumps (never commit)
 backups/
-eink-emulator/
-# Firmware packages kept locally, not source
+
+# Local firmware packages
 New-navigation/

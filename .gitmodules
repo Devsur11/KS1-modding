@@ -1,0 +1,12 @@
+[submodule "eink-opkg-beta"]
+	path = eink-opkg-beta
+	url = https://github.com/katadelos/eink-opkg-beta
+[submodule "react-kindle"]
+	path = react-kindle
+	url = https://github.com/katadelos/react-kindle
+[submodule "eink-emulator"]
+	path = eink-emulator
+	url = https://github.com/katadelos/eink-emulator
+[submodule "kppmods"]
+	path = kppmods
+	url = https://github.com/Devsur11/kppmods

@@ -4,7 +4,7 @@ import subprocess
 import tempfile
 
 
-source = Path(__file__).resolve().parents[1] / "clear-kpp-crash-data.sh"
+source = Path(__file__).resolve().parents[1] / "scripts" / "device" / "clear-kpp-crash-data.sh"
 subprocess.run(["sh", "-n", str(source)], check=True)
 with tempfile.TemporaryDirectory(prefix="kpp-cleanup-") as temporary:
     root = Path(temporary)

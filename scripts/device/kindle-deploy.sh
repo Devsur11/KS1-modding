@@ -8,7 +8,7 @@
 set -eu
 HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 # shellcheck disable=SC1091
-. "$HERE/kindle-env.sh"
+. "$HERE/../lib/kindle-env.sh"
 TARGET="kindlehf"
 DIST=""
 SKIP_BACKUP=0

@@ -5,7 +5,7 @@
 set -eu
 HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 # shellcheck disable=SC1091
-. "$HERE/kindle-env.sh"
+. "$HERE/../lib/kindle-env.sh"
 OUT="$BACKUP_DIR"
 while [ $# -gt 0 ]; do
   case "$1" in

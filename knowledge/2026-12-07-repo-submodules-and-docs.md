@@ -1,0 +1,141 @@
+# 2026-12-07: Repository reorganisation, submodules and complete docs
+
+## Request
+
+Make `Desktop\kindle-modding` a self-contained repository that anyone can
+follow: upstream projects as submodules, instructions that do not skip steps,
+and a layout that is not a flat pile of scripts. The only intentionally skipped
+subject is device provisioning (jailbreak + root SSH), which gets one statement
+of requirement.
+
+## What changed
+
+### Submodules
+
+The four nested checkouts are now recorded submodules; `.gitmodules` and the
+index gitlinks are committed by the parent repository.
+
+| Path | URL | Recorded commit at reorg |
+| --- | --- | --- |
+| `kppmods/` | `https://github.com/Devsur11/kppmods` | `897130d` (branch `feature/carafe-quick-settings`) |
+| `eink-opkg-beta/` | `https://github.com/katadelos/eink-opkg-beta` | `dc1521b` (`main`) |
+| `react-kindle/` | `https://github.com/katadelos/react-kindle` | `158ba72` (`main`) |
+| `eink-emulator/` | `https://github.com/katadelos/eink-emulator` | `d14ba32` (`main`, optional) |
+
+`kppmods/`, `react-kindle/` and `eink-emulator/` were previously ignored;
+`eink-opkg-beta/` was untracked. The `.gitignore` now only covers local state
+(`.venv/`, `node_modules/`, `.cache/`, `out/`, `backups/`, `New-navigation/`).
+
+### Layout
+
+```text
+docs/           10 ordered pages (prerequisites → reference)
+scripts/windows PowerShell entry points with repo-relative paths
+scripts/build   host setup, toolchain, cross-build
+scripts/device  backup, deploy, cleanup
+scripts/emulator optional QEMU loop
+scripts/lib     shared kindle-env.sh
+scripts/tools   screenshot conversion, kindletool wrapper
+vendor/         packed react-kindle tarball
+tests/          offline fixture
+knowledge/      this log
+```
+
+`START-HERE.md` was replaced by `README.md` plus `docs/`. Its outdated default
+host (`<old-kindle-ip>`) was not carried over; the documented default is
+`<kindle-ip>:2222`, matching `AGENTS.md` and `kindle-env.sh`.
+
+### Script changes
+
+- Windows wrappers derive the repo root from `$PSScriptRoot` and convert it to
+  a WSL path (`scripts/windows/_common.ps1`); the old hard-coded
+  `C:\Users\<you>\...` paths are gone.
+- `scripts/lib/kindle-env.sh` derives `WIN_ROOT` from its own location and
+  makes `WIN_SSH_KEY`, toolchains, mirror and backup paths overridable.
+- `build-kindlehf.sh` sources `../lib/kindle-env.sh`, uses `$KPPMODS_URL`, and
+  checks for a toolchain with a glob-safe test.
+- `kindle-backup.sh` / `kindle-deploy.sh` source `../lib/kindle-env.sh`;
+  `kindle-deploy.sh` still calls `kindle-backup.sh` in the same directory.
+- `wsl-rebuild-bootlin.sh` calls the moved build script and uses `$LINUX_SRC`.
+- Emulator helpers now default to the surviving `scribe1-5203dl` instance and
+  port 4042 (previously `scribe1-5201` / 4022, both removed).
+- `wsl-emu-verify.sh` writes `/tmp/emu-kppmods.png` and uses the moved
+  `convert-shot.py`.
+- `wsl-emulator-tools.sh` installs `kindletool.real` plus the stdin-safe
+  wrapper instead of installing the raw binary.
+- `wsl-emulator-qemu-tip.sh` imports firmware only when `EMU_UPDATE_BIN` is
+  set; the removed 5.20.1 path is gone.
+- `tests/test-clear-kpp-crash-data.py` points at
+  `scripts/device/clear-kpp-crash-data.sh`.
+
+### Documentation
+
+`README.md` and `docs/01..10` cover: prerequisites, host setup, toolchain,
+device SDK/opkg, build, deploy, extension catalog and prerequisites, emulator,
+troubleshooting and reference. The build page records that only
+`release.json` extensions are built (16), that `epub/` has a separate package
+flow, and that `navigation-labels/` is empty. The deploy page records the
+manifest requirement and the rollback paths.
+
+## Evidence and decisions
+
+- `git -C kppmods status` showed branch `feature/carafe-quick-settings` at
+  `897130d`, 58 commits ahead of `origin/main`, clean tree. `git branch -r
+  --contains HEAD` returned nothing: the commit is not on any remote.
+- A submodule pointing at `katadelos/kppmods` would therefore record an
+  unfetchable tree ("reference is not a tree" on clone). The user chose a fork
+  as the submodule source.
+- `https://github.com/Devsur11/kppmods` did **not** exist at reorg time
+  (`git ls-remote` → "Repository not found"), and no `gh` CLI is installed.
+  Creating/pushing the fork is a manual step before the parent repo is
+  publishable.
+- `eink-opkg-beta` contains the device installer only: `install.sh`,
+  `bootstrap/{kindlehf,kindlepw2,kindle5}.tar.gz`, and feeds. It has no
+  `support/scripts/build-opkg` or host `patchelf`, so it is not the private IPK
+  build SDK.
+- `kppmods/cmake/extensions.cmake` iterates `release.json`; `epub/` is absent
+  from that list and `navigation-labels/` is an empty directory.
+- The Windows `kppmods/dist/kindlehf` copy was stale (2026-11-20) and still
+  contained `workplace-tab`; the WSL mirror at `~/kppmods/dist/kindlehf`
+  (2026-12-07 18:59) had the current 16-extension set. The docs warn against
+  deploying the stale copy.
+
+## Reproduce
+
+```sh
+# submodule registration (already done in the reorg commit)
+git submodule add https://github.com/katadelos/eink-opkg-beta eink-opkg-beta
+git submodule add https://github.com/katadelos/react-kindle react-kindle
+git submodule add https://github.com/katadelos/eink-emulator eink-emulator
+git submodule add https://github.com/Devsur11/kppmods kppmods
+
+# publish the kppmods fork (manual; repo must exist on GitHub first)
+git -C kppmods remote add fork https://github.com/Devsur11/kppmods
+git -C kppmods push -u fork feature/carafe-quick-settings
+```
+
+## Validation
+
+- `git submodule status` lists four pins; the nested HEADs match the table.
+- `bash -n` passes for every shell script (run after the reorg).
+- `python3 tests/test-clear-kpp-crash-data.py` passes with the moved path.
+- The PowerShell wrappers parse and resolve the repo root; no hard-coded
+  `C:\Users\<you>` paths remain outside the historical notes.
+- Documentation links were checked against the final file names.
+
+## Limitations
+
+- The `Devsur11/kppmods` fork does not exist yet, so a fresh clone of the
+  parent cannot fetch the kppmods submodule until it is created and pushed.
+- The parent repository has no remote yet; the user will supply the URL.
+- The guide was validated by inspection and offline tests, not by a full clean
+  machine + fresh Kindle run.
+
+## Rollback
+
+- Parent repository: `git revert` the reorg commit (the file moves are tracked
+  renames) or check out the previous commit `ead24d5`.
+- Submodule registration: remove the `.gitmodules` entry and the gitlink, then
+  un-ignore the path.
+- Device: unchanged by this work; `backups/` and the device-side
+  `.eink-sdk-backup-*` copies remain the rollback for deployments.
