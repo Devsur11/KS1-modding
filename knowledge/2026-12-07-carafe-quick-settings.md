@@ -217,3 +217,124 @@ Emulator input note: `touch` is a one-shot Upstart task; `stop/waiting` is
 normal. The `powerd` LIPC properties time out while it is wedged; restarting
 `powerd` and tapping the screen wakes the framebuffer. Do not reset the guest
 for a blank screen before checking this.
+
+## KPM sidebar: expanded mode and rail inset (2026-12-07)
+
+Real-device report against KPM 1.2.0: the **KPM manager** entry appeared after
+the last option in the collapsed Carafe rail, but vanished when the rail was
+expanded. Opening the manager also replaced/hid the rail instead of keeping it
+visible.
+
+Root cause in the 5.20.3 bundle (`KPPMainApp-5203.js`):
+
+- The collapsed rail renders one `View testID="kpp-sidebar-nav-group"` whose
+  direct children are the Home/Library/Workspace/Store `NavButton` elements.
+- The expanded rail is a different tree. Its `expandedNavSection` `View` has no
+  testID; the buttons are direct/`Fragment` children with testIDs
+  `kpp-sidebar-expanded-nav-home`, `...-library`, `...-workspace`,
+  `...-store`. The 1.2.0 wrapper only looked for `*-nav-group`, so only the
+  collapsed tree was patched.
+- The shell's `shouldShowNavRail()` and `shouldReserveNavRailGutter()` both call
+  the exported `isNavRailTab()` (module 2859). Stock returns true only for
+  Home, Library, Notebook/workspace, Store and Kids Store. The
+  `KPP_MOD_KINDLE_PACKAGE_MANAGER_MANAGER` route was false, so the rail window
+  was rendered with `hide`, and the page received no `NAV_RAIL_GUTTER_WIDTH`
+  (64 px) inset. The page therefore occupied the rail area.
+
+Fix in KPM 1.3.0:
+
+- Detect the expanded nav section by its direct `kpp-sidebar-expanded-nav-*`
+  children, clone an expanded nav button (`expanded: true`,
+  `contentAlignment: 'left'`) and append it with a cloned `navItemSpacer`.
+  Collapsed injection is unchanged.
+- Add a `carafeViewHost` signature (`HomeAndLibraryView`, `kpp_inner`,
+  `navRailInsetRow`) which resolves uniquely to module 2859, and wrap the
+  module's exported `isNavRailTab` so the KPM route answers true. The shell
+  reads that property at call time, so the rail stays visible and the stock
+  window host reserves the 64 px gutter. Disposal restores both the sidebar
+  export and the predicate.
+
+Validation so far: lint/Prettier pass; `tools/check-kindle-package-manager.cjs`
+now covers collapsed injection, expanded injection (including spacer), route
+selection and predicate patch/restore; the kindlehf build succeeds with
+`carafeViewHost` in the generated tables.
+
+Deployed 2026-12-07 16:43 as KPM 1.3.0, runtime `runtime.eVIQF0`, backup
+`backups/kindle-backup-20261207-164352.tgz`. `kppmod status` reports KPM 1.3.0,
+`carafeViewHost: 2859`, native errors 0. A read-only framebuffer capture shows
+the expanded rail, the **KPM manager** entry selected after Store, and the KPM
+page to the right of the rail.
+
+### Spacing follow-up (KPM 1.3.1)
+
+The collapsed nav tree also separates its items with `navItemSpacer` Views
+(Home, [spacer, Library], spacer, Workspace, [spacer, Store]); 1.3.0 appended
+the KPM button directly and it sat too close to Store. 1.3.1 clones the stock
+spacer before the KPM button in both layouts, preserving the 12 px rhythm. The
+KPM check script now includes a spacer in its collapsed fixture and asserts the
+cloned spacer precedes the entry.
+
+Deployed 2026-12-07 16:51 as KPM 1.3.1, runtime `runtime.69oF0Y`, backup
+`backups/kindle-backup-20261207-165103.tgz`. Status: KPM 1.3.1,
+`carafeViewHost: 2859`, native errors 0. A read-only framebuffer capture of the
+collapsed rail after reload measured icon centers 107-108 px apart for
+Library→Workspace, Workspace→Store and Store→KPM, matching the stock spacing.
+The user had already confirmed the 1.3.0 behavior ("it works") before requesting
+this spacing adjustment.
+
+## KPM 1.4.0 layout and icon (2026-12-07)
+
+Three follow-up UI requests:
+
+- **Icon.** The Carafe `KPPIconTab` only accepts the stock `iconType` value and
+  allowlists its props (`iconType`, `label`, `onPress`, `style`, ...); it has no
+  custom image/URI prop. The stock icon registry does include `grid`, so 1.4.0
+  uses that instead of `settings`. A truly custom asset would need a new icon
+  type patched into the stock icon component/asset map.
+- **Centring.** A read-only capture of the KPM page measured the body at
+  x=158..1702 px (centre ~930) while the visible area right of the 120 px
+  collapsed rail centres at ~996. The page is laid out across the full window
+  and only the rail overlays it, so `centeredContent(width, railInset)` now
+  shifts the body right by `railInset / 2` (32 dp for the 64 dp rail) while
+  keeping the same body width. `activate` passes `railInset=64` when the
+  `carafeSidebar` module resolves, otherwise 0.
+- **Cards and height.** Result cards are wrapped in a `resultsGrid`
+  (`flexDirection: row`, `flexWrap: wrap`, `justifyContent: space-between`) and
+  each card gets `width: '48.5%'`; padding and natural content height are
+  unchanged. The large top padding is removed (`content.paddingTop: 0`,
+  `header.paddingTop: 0`) and the header/nav gaps are reduced, so the page
+  starts near the top of the content area.
+
+Local validation: Prettier/ESLint and `tools/check-kindle-package-manager.cjs`
+pass; the test now checks the rail shift and the `grid` icon.
+
+Deployed 1.4.0 at 17:10; the read-only capture shows the grid icon, a
+right-shifted body (panel centre ~1014 px vs visible-area centre ~996), the
+title near the content top, and two result cards per row. The remaining top
+gap was the stock empty top nav bar, not KPM padding.
+
+**1.4.1 / top-bar title.** The first attempt set `viewHasOwnChrome` to skip
+the empty bar, but that removes the bar entirely. 1.4.1 reverted it, removed
+the duplicated in-page title/subtitle block, and kept the bar.
+
+1.4.1 deployed but the title stayed blank: `useChromeConfiguration` writes
+through `ReactKindleChrome`, which does not drive the stock KPP top bar in this
+process. 1.4.2 calls the stock
+`NativeModules.KPPChromeConfigurationModule.configureChrome` directly with
+`appId` = the KPM route, `source: 'com.lab126.KPPMainApp'`,
+`topNavBar: {template: 'root', title: 'Kindle package manager',
+quickActions: [], buttons: []}`, an empty `systemMenu` and
+`bottomChromeConfig: {hideBottomChrome: false}`. The route is computed before
+the tab is registered so the screen receives it. 1.4.2 deployed; the title
+still stayed blank. `/var/log/messages` shows the `configureChrome` task
+running but the provider logs `Screen not found in profile config:
+KPP_MOD_KINDLE_PACKAGE_MANAGER_MANAGER` and `No provider configurations found`.
+1.4.3 used `appId: 'KPP_HOME'` (a screen that exists in the profile config)
+while keeping the KPM title. It deployed but the title still did not render,
+and the device froze once while the KPM page was open. KPP was restarted with
+`kppmod reload`; Home was verified normal. 1.4.4 removes the chrome override
+entirely so it cannot affect the global chrome or cause another freeze. The
+page remains titleless; the sidebar/footer still label it KPM manager. The
+remaining way to get a top-bar title would require adding the custom route to
+the native chrome profile config, which is a firmware/resource change and was
+not pursued.

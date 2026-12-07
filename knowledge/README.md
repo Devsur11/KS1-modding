@@ -6,6 +6,14 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-12-07: Carafe quick settings and KPM sidebar](2026-12-07-carafe-quick-settings.md)
+  — Carafe quick-settings toggles/shortcuts, the KPM manager entry, and the
+  sidebar fix: the expanded rail uses a separate nav tree with no `nav-group`,
+  and the shell hides/does not inset views unless `isNavRailTab()` is true.
+  KPM 1.3.0 injects into both trees and patches the `carafeViewHost` predicate
+  (module 2859). Records why 1.2.0 only appeared collapsed and why the page
+  covered the rail.
+
 - [2026-12-07: Merge upgrader, pen keyboard and new navigation](2026-12-07-scribe-toolkit-merge.md)
   — consolidated `home-quick-notes`, `stylus-keyboard`, `new-navigation` and
   `new-navigation-ram` into one **Scribe Toolkit** (ID `scribe-toolkit`, v2.0.0)
