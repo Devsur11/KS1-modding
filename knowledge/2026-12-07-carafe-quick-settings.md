@@ -451,6 +451,13 @@ space went from ~4.3 GB to ~12.7 GB. The emulator runner, toolchains, Node 16 an
 the source/build trees were kept. The final panel capture and the framebuffer
 helpers remain in `kppmods/.cache/tools/`.
 
+The old 5.20.1 emulator instance was then removed on request: its machine
+directory (`machines/scribe1-5201`), firmware profile
+(`firmware/kindle-scribe-1-5201`) and base image
+(`build/images/kindle-scribe-1-917cc909...qcow2`) are gone. The newer 5.20.3
+instance (`machines/scribe1-5203dl`) and the shared QEMU runner remain; the WSL
+tree is now 3.4 GB and C: free space is ~14.1 GB.
+
 
 
 
