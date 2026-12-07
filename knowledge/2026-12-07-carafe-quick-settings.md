@@ -456,7 +456,28 @@ directory (`machines/scribe1-5201`), firmware profile
 (`firmware/kindle-scribe-1-5201`) and base image
 (`build/images/kindle-scribe-1-917cc909...qcow2`) are gone. The newer 5.20.3
 instance (`machines/scribe1-5203dl`) and the shared QEMU runner remain; the WSL
-tree is now 3.4 GB and C: free space is ~14.1 GB.
+tree is now 3.4 GB.
+
+### VHDX compaction
+
+Sparse mode did not release the deleted blocks: the VHD stayed at 32.4 GB
+allocated while only 22 GB was in use, and `diskpart compact vdisk` refuses a
+sparse VHD. The working sequence is:
+
+1. `wsl --shutdown`
+2. `wsl --manage FedoraLinux-44 --set-sparse false`
+3. elevated diskpart:
+   `select vdisk file="...\ext4.vhdx"`, `attach vdisk readonly`,
+   `compact vdisk`, `detach vdisk`
+
+That reduced the allocation to 22.98 GB and raised C: free from 14.0 GB to
+23.5 GB. Leave the VHD non-sparse so diskpart can compact it again later;
+`fstrim` alone does not shrink the file.
+
+Separately, `~/.local/share/opencode/opencode.db` had grown to 10.8 GB of
+session/tool-output data. It is outside this project and the environment blocks
+direct access; reduce it by deleting old sessions in OpenCode, or by running
+`VACUUM` while OpenCode is closed.
 
 
 
