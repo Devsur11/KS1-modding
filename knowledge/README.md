@@ -10,10 +10,11 @@ evidence changes a diagnosis or a fix is verified.
   — turned the flat workspace into a documented repository: `kppmods`,
   `eink-opkg-beta`, `react-kindle` and `eink-emulator` are submodules; scripts
   moved under `scripts/{windows,build,device,emulator,lib,tools}`; `README.md`
-  plus `docs/01..10` cover the whole chain. Records the kppmods fork blocker
-  (58 commits on `feature/carafe-quick-settings` are not on any remote),
-  the stale `dist` warning, and the fact that only `release.json` extensions
-  are built (`epub` is separate, `navigation-labels` is empty).
+  plus `docs/01..10` cover the whole chain. Records the kppmods fork step
+  (58 commits on `feature/carafe-quick-settings` had to be pushed to
+  `Devsur11/kppmods`), the stale `dist` warning, and the fact that only
+  `release.json` extensions are built (`epub` is separate,
+  `navigation-labels` is empty).
 
 - [2026-12-07: Scribe notebook storage, legacy vs asset DB](2026-12-07-scribe-notebook-db.md)
   — the notebook **file** format did not change: still one fingerprint-wrapped

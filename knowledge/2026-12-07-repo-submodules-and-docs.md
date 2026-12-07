@@ -87,8 +87,8 @@ manifest requirement and the rollback paths.
   as the submodule source.
 - `https://github.com/Devsur11/kppmods` did **not** exist at reorg time
   (`git ls-remote` → "Repository not found"), and no `gh` CLI is installed.
-  Creating/pushing the fork is a manual step before the parent repo is
-  publishable.
+  The fork was created and the branch pushed afterwards; see the follow-up
+  section.
 - `eink-opkg-beta` contains the device installer only: `install.sh`,
   `bootstrap/{kindlehf,kindlepw2,kindle5}.tar.gz`, and feeds. It has no
   `support/scripts/build-opkg` or host `patchelf`, so it is not the private IPK
@@ -125,11 +125,32 @@ git -C kppmods push -u fork feature/carafe-quick-settings
 
 ## Limitations
 
-- The `Devsur11/kppmods` fork does not exist yet, so a fresh clone of the
-  parent cannot fetch the kppmods submodule until it is created and pushed.
-- The parent repository has no remote yet; the user will supply the URL.
 - The guide was validated by inspection and offline tests, not by a full clean
   machine + fresh Kindle run.
+- The parent repository now lives at `https://github.com/Devsur11/KS1-modding`
+  and the `kppmods` fork branch at `897130d` is published; reorg-time absence of
+  that fork is historical evidence, not a current blocker.
+
+## Follow-up (same day)
+
+The two publishing steps were completed after the reorg commit:
+
+```sh
+git -C kppmods remote add fork https://github.com/Devsur11/kppmods
+git -C kppmods push -u fork feature/carafe-quick-settings
+# fork ref: 897130d2276ca441d1ae8df90bd51de1654fef70
+
+git remote add origin https://github.com/Devsur11/KS1-modding.git
+git push -u origin main
+```
+
+Verification:
+
+```sh
+git ls-remote https://github.com/Devsur11/kppmods \
+  refs/heads/feature/carafe-quick-settings
+git ls-remote https://github.com/Devsur11/KS1-modding refs/heads/main
+```
 
 ## Rollback
 

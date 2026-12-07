@@ -66,15 +66,19 @@ kindle-modding/
 | `react-kindle/` | `katadelos/react-kindle` | UI toolkit and `react-kindle-0.1.0.tgz` source |
 | `eink-emulator/` | `katadelos/eink-emulator` | Optional emulator; the WSL runner is a separate clone |
 
-> **Before publishing:** the `Devsur11/kppmods` fork must exist on GitHub and
-> contain branch `feature/carafe-quick-settings` at commit `897130d`. Until it
-> is created and pushed, a fresh clone cannot fetch the kppmods submodule.
-> See [docs/10-reference.md](docs/10-reference.md#101-submodule-workflow).
+The `kppmods` pin lives on the `Devsur11/kppmods` fork, not upstream. Verify it
+is fetchable before cloning the parent:
+
+```sh
+git ls-remote https://github.com/Devsur11/kppmods \
+  refs/heads/feature/carafe-quick-settings
+# 897130d...  refs/heads/feature/carafe-quick-settings
+```
 
 Clone only what you need:
 
 ```sh
-git clone <this-repo> kindle-modding
+git clone https://github.com/Devsur11/KS1-modding.git kindle-modding
 cd kindle-modding
 git submodule update --init kppmods eink-opkg-beta react-kindle
 ```

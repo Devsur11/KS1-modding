@@ -2,6 +2,8 @@
 
 ## 10.1 Submodule workflow
 
+Parent repository: `https://github.com/Devsur11/KS1-modding`.
+
 | Path | URL | Branch / role |
 | --- | --- | --- |
 | `kppmods/` | `https://github.com/Devsur11/kppmods` | `feature/carafe-quick-settings` |

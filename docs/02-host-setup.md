@@ -90,7 +90,7 @@ The `.venv/` directory is local and ignored by Git.
 ## 2.5 Clone the workspace
 
 ```sh
-git clone <this-repo> kindle-modding
+git clone https://github.com/Devsur11/KS1-modding.git kindle-modding
 cd kindle-modding
 git submodule update --init kppmods eink-opkg-beta react-kindle
 ```
