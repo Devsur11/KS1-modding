@@ -340,5 +340,106 @@ the native chrome profile config, which is a firmware/resource change and was
 not pursued.
 
 Code commit: `bfbe598` (KPM sidebar/layout/cleanup, 1.4.4). The Carafe
-quick-settings adapter and its `signatures.py`/`tables.inc` entries remain
-uncommitted for follow-up work. Knowledge commit: `38b1514`.
+quick-settings adapter and its `signatures.py`/`tables.inc` entries were
+committed later as `897130d`. Knowledge commit: `38b1514`.
+
+## Carafe SSH toggle fix (2026-12-07, real device)
+
+The SSH control never appeared in the Carafe quick-actions panel even though
+the adapter was installed (the deployed `host.js` contains the toggles patch,
+`kppmod status` shows `carafeQuickActionsToggles: 2821` and
+`carafeQuickActionsShortcuts: 2825`, and `quick-tools` is active). The bug was
+in the appended controls, not the hook.
+
+Decompiled reference (`KPPMainApp.js.hbc`, module 2821/function 31005):
+`QuickActionsToggles.render` returns
+`View testID="quickactions.toggles"` with
+`style: [styles.container, {paddingHorizontal: layout.togglePaddingHorizontal,
+height: sizes.toggleContainerHeight}]`. `styles.container` is
+`flexDirection: row`, `justifyContent: space-around`, `alignItems: center`.
+The children are `WIDGETS.map(renderToggleButton)` for airplane, bluetooth,
+nightmode, orientationLock and sync (sync last), so cloning the row and
+appending one more child is a valid insertion point. `getScaledSizes` supplies
+`toggleIconSize` (48/56/72 dp) and `renderToggleButton` renders the icon with
+exactly that width/height.
+
+Root cause: `CarafeToggle`/`CarafeShortcut` rejected their host element with
+`typeof interactive !== 'function'`. React Native exports `Pressable` as a
+`React.memo` object, so the guard was always true and both components returned
+`null`. `View` is also a component object. The fix treats `Pressable || View`
+as present when truthy; `React.createElement` accepts objects. The adapter now
+also measures the first stock icon in the rendered toggles row
+(`findIconSize`, reading the `Image` `source`/`style`) and uses that size for
+the extension control, so SSH matches the stock 72 dp icons on the Scribe.
+
+`tools/check-quick-settings.cjs` covers this: it builds a stock toggles class
+with a memo-style `Pressable`, registers SSH (`slot: afterSync`) and Reload UI
+(`slot: end`), renders both rows server-side, and asserts SSH is appended after
+Sync at the stock icon size and that Reload UI renders in the shortcuts row.
+The WiFi/Bluetooth fallback (`wifiSettings` contribution plus
+`ui/adapters/wifi-settings.js`) exists but was not needed.
+
+### Icon and crash findings (2026-12-07, real device 5.20.3)
+
+The Carafe controls did render once the `Pressable` guard was fixed (six toggle
+slots were measurable), but both icons were blank. The stock Carafe image
+component (KPPImage, module 556, wrapping the core Image) only resolves the
+stock app asset namespace used by its own SVGs, e.g.
+`file://KPPUIComponents/internal/icons/refresh.svg`; extension asset URIs such
+as `file:///var/local/kppmods/runtimes/.../assets/ssh-off.svg` draw nothing.
+
+Three approaches were tried:
+
+1. Custom SVG via the extension asset path: blank.
+2. Custom PNG via the extension asset path: blank, no crash.
+3. Inline `data:image/png;base64,...` icons: **KPP aborted with SIGABRT** when
+   the quick-actions panel opened and entered a crash loop; Amazon's crash
+   recovery raised the "Critical error troubleshooting" screen. Do not feed
+   `data:` images to this component.
+4. `carafeIcon`/`carafeIconOn` fields were also tried; the host only qualifies
+   `icon`/`iconOn`, so the unqualified ids resolved to nothing and both controls
+   vanished. Use the normal `icon`/`iconOn` fields.
+
+Final approach: use stock app-asset glyphs only — the external-link glyph for
+SSH (circled and filled by the adapter while the server is running) and the
+stock refresh glyph for Reload UI. The shortcut wrapper also gained the stock
+`paddingVertical: 4`, fixing the label/tile offset seen in the capture.
+
+### The image component (2026-12-07, after the stock-glyph deploy)
+
+A capture with the stock glyphs showed the SSH circle (filled, server on) and
+the Reload UI tile, but no glyphs. The blank images were not a path problem:
+the adapter was using `ReactNative.Image` from module 2, whose `Image` renders
+nothing in this process. The stock Carafe components draw icons with **KPPImage**
+(module 556, export of module 555; it wraps the core image, applies theme styles
+and only allowlists `testID`, `source`, `resizeMode`, `disabled`, `style`).
+A `kppImage` signature (`generateNativeBufferUri`, `kpp-image`) resolves uniquely
+to 556 on the Scribe 1 bundle; the adapter now prefers that component and falls
+back to `ReactNative.Image` when absent. The shortcut label uses 14 pt to match
+the stock `bodyS` label instead of 11 pt.
+
+## Verified result (2026-12-07, real device)
+
+The deploy hit the known transient `kppmod: Could not reload runtime Upstart
+configuration` after installing the payload; a manual `kppmod reload` started
+the new runtime. Current state: runtime `runtime.sTRZty`, `kppImage` resolved to
+556, `quick-tools` active, native errors 0. Backup
+`backups/kindle-backup-20261207-185928.tgz`.
+
+Read-only capture `kppmods/.cache/final-qpanel-upright.png` shows six toggle
+slots (airplane, Bluetooth, dark mode, rotation lock, Sync, SSH) and the four
+shortcut tiles with Reload UI last. SSH is the stock external-link glyph in a
+filled circle because the KOReader server was running; Reload UI is the stock
+refresh glyph. Label size and tile alignment match the stock shortcuts. The user
+confirmed the panel works.
+
+Code commit: `897130d`.
+
+Incident: the inline `data:` image build put `KPPMainAppV2` into a SIGABRT crash
+loop and raised Amazon's "Critical error troubleshooting" screen. The user
+recovered with a device restart; `quick-tools` had been disabled first. That
+build is not retained — stock app-asset glyphs are the supported path.
+
+
+
+
