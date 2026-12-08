@@ -13,11 +13,11 @@ These 16 are in `kppmods/release.json` and appear in the payload.
 | `ui-host` | 2.0.0-r23 | UI runtime | Hosts extension tabs/settings; ships the React toolkit | Stock `KPPMainApp` + Hermes bundle |
 | `launcher` | 2.0.0-r23 | UI | Apps tab and tab metadata; optional Library replacement | — |
 | `mod-manager` | 2.0.0-r23 | UI | Settings → Extensions manager (enable/disable/apply) | — |
-| `kindle-package-manager` | 1.4.4 | UI | Browse/install/remove KPM packages and repositories | `/var/local/kmc/bin/kpm`, `sqlite3` |
+| `kindle-package-manager` | 1.4.4 | UI | Browse/install/remove KPM packages and repositories | Provided by the jailbreak |
 | `custom-icons` | 2.0.0-r23 | UI | SVG icon set used by launcher/quick settings | — |
 | `quick-settings` | 2.0.0-r23 | UI | Quick Settings buttons; default Apps shortcut | `launcher`, `custom-icons` |
 | `quick-tools` | 1.0.0 | UI + actions | SSH toggle and Reload UI buttons | KOReader dropbear + authorized_keys for SSH |
-| `system-tools` | 2.0.0-r23 | UI + actions | Library and Settings shortcuts | App Launcher for its two entries |
+| `system-tools` | 2.0.0-r23 | UI + actions | Library and Settings shortcuts | App Launcher (enabled by default) |
 | `org.kppmods.statusbar` | 2.0.0-r23 | Native | Status-bar host module (`statusbar` process) | Firmware symbols |
 | `status-items` | 2.0.0-r23 | UI | Adds status-bar items (Apps shortcut) | `org.kppmods.statusbar`, `launcher` |
 | `fake-registration` | 2.0.0-r23 | Native | Answers registration queries locally | Disabled by default |
@@ -29,12 +29,12 @@ These 16 are in `kppmods/release.json` and appear in the payload.
 
 ## 7.2 Enable, disable, reload
 
-A fresh deploy enables Scribe Toolkit, Kindle Package Manager, Kindle Tools and
-Browser Unlocked, plus the required `ui-host` and `mod-manager`. Everything else
-starts disabled. This set is defined by the repository, not by a user setting;
-change it after the first start with Settings → Extensions or the commands
-below. Existing installs keep their saved switches; `kppmod apply` replaces
-them explicitly.
+A fresh deploy enables App Launcher, Scribe Toolkit, Kindle Package Manager,
+Kindle Tools and Browser Unlocked, plus the required `ui-host` and `mod-manager`.
+Everything else starts disabled. This set is defined by the repository, not by
+a user setting; change it after the first start with Settings → Extensions or
+the commands below. Existing installs keep their saved switches; `kppmod apply`
+replaces them explicitly.
 
 Use Settings → Extensions, or:
 
@@ -106,13 +106,11 @@ If an individual toggle fails, the rest of the toolkit keeps working; check
 
 ## 7.6 Kindle Package Manager
 
-The UI is gated by `requiresExecutables`:
-
-- `/var/local/kmc/bin/kpm` — install Kindle Package Manager first.
-- `/usr/bin/sqlite3` — must be available for JSON output.
-
-Without both, the extension stays installed but the entry is unavailable. KPM
-is a separate project; this workspace does not bundle it.
+The jailbreak installs Kindle Package Manager (`/var/local/kmc/bin/kpm`) and
+`sqlite3`; there is no separate install step here. The extension's
+`requiresExecutables` gate checks both. If the entry is unavailable, verify the
+two paths still exist and re-run the jailbreak if they are missing. This
+workspace does not bundle KPM itself.
 
 ## 7.7 Quick tools
 

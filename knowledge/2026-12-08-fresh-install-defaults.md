@@ -14,6 +14,7 @@ Always enabled (required by the runtime):
 
 Enabled after a fresh install:
 
+- `launcher`
 - `scribe-toolkit`
 - `kindle-package-manager`
 - `system-tools`
@@ -21,7 +22,6 @@ Enabled after a fresh install:
 
 Disabled after a fresh install:
 
-- `launcher`
 - `custom-icons`
 - `quick-settings`
 - `quick-tools`
@@ -60,12 +60,9 @@ fixed in the repository, not exposed to users.
 
 ## Caveats
 
-- `system-tools` (Kindle Tools) contributes only launcher apps. With
-  `launcher` disabled in this selection, its Library/Settings entries have no
-  App Launcher to appear in. Enable App Launcher if those entries are wanted.
-- `kindle-package-manager` is enabled in the set but remains unavailable until
-  `/var/local/kmc/bin/kpm` and `sqlite3` exist; the runtime marks it
-  unavailable rather than crashing.
+- `kindle-package-manager` expects `/var/local/kmc/bin/kpm` and `sqlite3`, which
+  the jailbreak installs. If they are missing, the runtime marks the extension
+  unavailable rather than crashing; re-run the jailbreak.
 - `browser-downloads` needs the stock Chromium build; it is present on the
   Scribe.
 

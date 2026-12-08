@@ -54,7 +54,6 @@ lists which.
 | Component | Needed by | Where |
 | --- | --- | --- |
 | KOReader | `quick-tools` SSH toggle (provides dropbear + keys) | `/mnt/us/koreader` |
-| Kindle Package Manager (`kmc`) + `sqlite3` | `kindle-package-manager` | `/var/local/kmc/bin/kpm`, `sqlite3` in `PATH` |
 | `hw_fonts.f32bin`, `hw_fonts_print.f32bin` | Scribe Toolkit → AI handwriting | `/mnt/us/` |
 | `Alexa_events.svg`, `Alexa_questions.svg`, `Alexa_summarize.svg` | Scribe Toolkit → Alexa assets | `/mnt/us/` |
 | Registered, online Amazon account | Home Quick notes server paths, AI search, cloud features | Device settings |

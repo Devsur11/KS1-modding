@@ -14,9 +14,9 @@ DIST=""
 SKIP_BACKUP=0
 RESTART=1
 # Fresh-install deny-list. The runtime always enables ui-host and mod-manager.
-# Enabled by default: scribe-toolkit, kindle-package-manager, system-tools,
-# browser-downloads. Everything else starts disabled.
-DEFAULT_DISABLED_JSON='["launcher","custom-icons","quick-settings","quick-tools","status-items","org.kppmods.statusbar","antidox","hide-help","hide-legal","fake-registration"]'
+# Enabled by default: launcher, scribe-toolkit, kindle-package-manager,
+# system-tools, browser-downloads. Everything else starts disabled.
+DEFAULT_DISABLED_JSON='["custom-icons","quick-settings","quick-tools","status-items","org.kppmods.statusbar","antidox","hide-help","hide-legal","fake-registration"]'
 while [ $# -gt 0 ]; do
   case "$1" in
     --host) KINDLE_HOST="$2"; shift 2;;

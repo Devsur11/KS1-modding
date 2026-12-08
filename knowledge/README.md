@@ -6,6 +6,11 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-12-08: Public-release preparation](2026-12-08-public-release-prep.md)
+  — MIT license, third-party notices, brick disclaimer, App Launcher enabled in
+  the fresh-install set, KPM/sqlite treated as jailbreak-provided, and Git
+  history rewritten to purge local data.
+
 - [2026-12-08: Fresh-install enabled extension set](2026-12-08-fresh-install-defaults.md)
   — fixed repository default: Scribe Toolkit, Kindle Package Manager, Kindle
   Tools and Browser Unlocked on; the other optional extensions off, with

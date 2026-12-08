@@ -123,7 +123,7 @@ The deletion boundaries are covered by the offline test
 | Native errors for one extension | Firmware build mismatch | Use the matching 5.20.3 build; inspect `kppmod status` |
 | Phantom tab freezes KPP | Stale payload contains removed extensions | Rebuild and deploy the current `dist` |
 | Extension missing from list | Not in `release.json` | Add it and rebuild (default builds only listed extensions) |
-| KPM entry unavailable | `kmc` or `sqlite3` missing | Install `/var/local/kmc/bin/kpm` and `sqlite3` |
+| KPM entry unavailable | Jailbreak is incomplete or KPM/sqlite3 is missing | Verify `/var/local/kmc/bin/kpm` and `/usr/bin/sqlite3`; re-run the jailbreak if missing |
 | Quick tools SSH does nothing | No dropbear on stock firmware | Install KOReader, or retarget the key/binary |
 | Browser says unsupported | Build ID/digest mismatch | Use the matching firmware; do not force the patch |
 | Scribe Toolkit toggle has no effect | Missing asset/weblab/account | Read the toggle's row in [07-extensions.md](07-extensions.md) |

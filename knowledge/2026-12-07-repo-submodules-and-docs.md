@@ -188,7 +188,8 @@ The commit remains reachable from `main`, so deleting the ref lost nothing.
 ## Rollback
 
 - Parent repository: `git revert` the reorg commit (the file moves are tracked
-  renames) or check out the previous commit `9dc669e`.
+  renames) or check out the commit before the reorg (`git log --grep='Point the
+notebook note'`).
 - Submodule registration: remove the `.gitmodules` entry and the gitlink, then
   un-ignore the path.
 - Device: unchanged by this work; `backups/` and the device-side

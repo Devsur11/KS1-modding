@@ -116,11 +116,11 @@ error.
 6. Removes the old `manifests/kppmods.links` with `eink-sdk-links remove`.
 7. Installs `usr/bin/kppmod`, `usr/bin/kppmods-start`, `usr/lib/kppmods` and
    `usr/share/kppmods`.
-8. On the first deploy, writes the fresh-install extension set: Scribe Toolkit,
-   Kindle Package Manager, Kindle Tools and Browser Unlocked are enabled;
-   everything else starts disabled. Later deploys keep the saved set. Remove
-   `/mnt/us/.eink-sdk/var/lib/kppmods/disabled.json` before deploying to apply
-   the fresh-install set again.
+8. On the first deploy, writes the fresh-install extension set: App Launcher,
+   Scribe Toolkit, Kindle Package Manager, Kindle Tools and Browser Unlocked
+   are enabled; everything else starts disabled. Later deploys keep the saved
+   set. Remove `/mnt/us/.eink-sdk/var/lib/kppmods/disabled.json` before
+   deploying to apply the fresh-install set again.
 9. Regenerates `manifests/kppmods.links` so activation exposes the new files.
 10. Copies the library scriptlet to `/mnt/us/documents/kppmods.sh`.
 11. Runs `control/activate` and `kppmods-start`, then prints the linked paths.
@@ -139,8 +139,9 @@ bash scripts/device/kindle-ssh.sh '
 ```
 
 Expect every installed extension and zero native errors. Open
-**Settings → Extensions** to see the fresh-install set: Scribe Toolkit, Kindle
-Package Manager, Kindle Tools and Browser Unlocked are on; the rest are off.
+**Settings → Extensions** to see the fresh-install set: App Launcher, Scribe
+Toolkit, Kindle Package Manager, Kindle Tools and Browser Unlocked are on; the
+rest are off.
 
 Then open **Settings → Mods → Scribe Toolkit**. The page should list the toolkit toggles
 (Carafe navigation, Home Quick notes, Workspace folders, Stylus keyboard and

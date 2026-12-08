@@ -11,6 +11,11 @@ Everything needed after the device is ready is pinned here: upstream projects
 are git submodules, the build is scripted, and `docs/` explains each step in
 order instead of skipping straight to a deploy command.
 
+> **Warning:** Modding a Kindle can brick it, wipe data, break the stock UI or
+> interfere with updates. Back up first and keep a recovery path. This project
+> is provided as-is under the MIT license, without warranty; you are responsible
+> for your device. Only firmware 5.20.3 is supported.
+
 ## Quick start
 
 Complete [docs/01-prerequisites.md](docs/01-prerequisites.md) first, then run
@@ -169,3 +174,9 @@ full table in [docs/10-reference.md](docs/10-reference.md#102-environment-variab
 - The private eink-sdk used for host-side IPK packaging. Direct-copy deploy
   does not need it; `docs/05-build.md` explains the difference.
 - Firmware images, device backups or account credentials.
+
+## License
+
+MIT for this repository's original code; see [LICENSE](LICENSE). Submodules and
+the packed `react-kindle` tarball keep their upstream licenses; see
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
