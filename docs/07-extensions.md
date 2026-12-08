@@ -107,9 +107,15 @@ is a separate project; this workspace does not bundle it.
   - key file `/mnt/us/koreader/settings/SSH/authorized_keys`
   - host keys in the same directory
   - default port 2222 (the extension's own `sshPort` setting, not `.env`)
+- If KOReader's SSH server is how you reach the device, set `KINDLE_PORT=2222`
+  in `.env`. The extension's `sshPort` setting controls the server it starts;
+  the two values are related but configured separately.
 - A stock Kindle has no dropbear; without KOReader the SSH button cannot work.
   The fallback path tries system dropbear if present (emulator), not stock
   firmware.
+
+**Success:** the Quick Settings SSH button starts the server and a login with
+KOReader's authorized key succeeds; Reload UI restarts KPP.
 
 ## 7.8 Status bar
 

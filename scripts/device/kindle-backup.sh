@@ -42,6 +42,7 @@ REMOTE_TGZ="/tmp/kppmods-backup-$TS.tgz"
 $SSH "files=''; for p in \
   /mnt/us/.eink-sdk/usr/bin/kppmod /mnt/us/.eink-sdk/usr/bin/kppmods-start \
   /mnt/us/.eink-sdk/usr/lib/kppmods /mnt/us/.eink-sdk/usr/share/kppmods \
+  /mnt/us/.eink-sdk/manifests \
   /mnt/us/.eink-sdk/var/lib/kppmods /mnt/us/.eink-sdk/control; do \
   [ -e \"\$p\" ] && files=\"\$files \$p\"; done; \
   tar czf $REMOTE_TGZ \$files 2>/tmp/kppmods-backup-$TS.log; echo tar-exit=\$?; ls -l $REMOTE_TGZ" || true

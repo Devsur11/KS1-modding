@@ -11,6 +11,53 @@ Everything needed after the device is ready is pinned here: upstream projects
 are git submodules, the build is scripted, and `docs/` explains each step in
 order instead of skipping straight to a deploy command.
 
+## Quick start
+
+Complete [docs/01-prerequisites.md](docs/01-prerequisites.md) first, then run
+this path from WSL. Each step links to the full explanation and success check.
+
+```sh
+# 1. clone inside WSL
+git clone https://github.com/Devsur11/KS1-modding.git kindle-modding
+cd kindle-modding
+git submodule update --init kppmods eink-opkg-beta react-kindle
+
+# 2. create the local configuration and edit KINDLE_HOST / KINDLE_PORT
+cp .env.example .env
+
+# 3. toolchain
+bash scripts/build/wsl-fetch-bootlin.sh
+bash scripts/build/wsl-wire-bootlin.sh
+
+# 4. device SDK (installs opkg/eink-sdk, not KPP Mods itself)
+bash scripts/device/kindle-scp.sh eink-opkg-beta/install.sh /tmp/install.sh
+bash scripts/device/kindle-ssh.sh 'sh /tmp/install.sh'
+
+# 5. backup the SDK (catalog/notebooks: docs/06-deploy.md)
+bash scripts/device/kindle-backup.sh
+
+# 6. build the payload
+bash scripts/build/build-kindlehf.sh --sync-from-windows --clean
+
+# 7. deploy
+bash scripts/device/kindle-deploy.sh
+
+# 8. enable the main extension
+bash scripts/device/kindle-ssh.sh '. /var/local/kindle-opkg/env; kppmod enable scribe-toolkit'
+```
+
+On Windows, steps 6–7 are:
+
+```powershell
+.\scripts\windows\Build-Kindlehf.ps1 -SyncFromWindows -Clean
+.\scripts\windows\Kindle-Deploy.ps1
+```
+
+**Success:** Settings → Mods → Scribe Toolkit opens and lists its toggles.
+Open [docs/02-host-setup.md](docs/02-host-setup.md) for the host setup,
+[docs/04-device-sdk.md](docs/04-device-sdk.md) for the SDK, and
+[docs/06-deploy.md](docs/06-deploy.md) for backup/rollback details.
+
 ## Documentation
 
 Read in order. Every page is written so a fresh machine can follow it.
@@ -27,6 +74,7 @@ Read in order. Every page is written so a fresh machine can follow it.
 | 8 | [docs/08-emulator.md](docs/08-emulator.md) | Optional emulator loop |
 | 9 | [docs/09-troubleshooting.md](docs/09-troubleshooting.md) | Symptom → cause → fix |
 | 10 | [docs/10-reference.md](docs/10-reference.md) | Paths, `.env` variables, script index |
+| 11 | [docs/11-development.md](docs/11-development.md) | Adding an extension and the browser workbench |
 
 `knowledge/` is the engineering log: dated notes with evidence, failed
 approaches and verified fixes. Read the relevant note before re-investigating

@@ -6,6 +6,12 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-12-08: Documentation restructure from reader feedback](2026-12-08-docs-restructure.md)
+  — reordered setup (clone inside WSL before dependencies), moved the device
+  check and backup, split offline/local feeds, added first-build/rebuild
+  commands, a developer page, README quick start, exact rollback and
+  return-to-stock steps, and success checks.
+
 - [2026-12-08: Supported firmware is 5.20.3 only](2026-12-08-supported-firmware-5.20.3.md)
   — the workspace now states 5.20.3 as the only supported firmware; README,
   AGENTS, prerequisites, build examples and firmware-match wording were

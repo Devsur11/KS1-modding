@@ -63,7 +63,7 @@ $SSH "set -eu
 TS=$TS
 BK=/mnt/us/.eink-sdk-backup-\$TS
 mkdir -p \$BK
-for p in usr/bin/kppmod usr/bin/kppmods-start usr/lib/kppmods usr/share/kppmods; do
+for p in usr/bin/kppmod usr/bin/kppmods-start usr/lib/kppmods usr/share/kppmods manifests/kppmods.links; do
   if [ -e /mnt/us/.eink-sdk/\$p ]; then cp -a /mnt/us/.eink-sdk/\$p \$BK/\$(echo \$p | tr / _).bak; fi
 done
 if [ -f /mnt/us/.eink-sdk/manifests/kppmods.links ]; then

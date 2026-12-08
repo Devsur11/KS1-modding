@@ -33,11 +33,14 @@ Verify:
 The wiring script also compiles a hello-world and prints the maximum
 `GLIBC_*` symbol version it requires. It should be 2.35 or lower.
 
-## 3.2 koxtoolchain (exact, slow)
+**Success:** the compiler reports gcc 11.3 and the hello-world needs no symbol
+newer than `GLIBC_2.35`.
+
+## 3.2 koxtoolchain (optional, skip on first install)
 
 Use this when you need a specific firmware glibc (for example 5.16/5.18).
 It builds crosstool-ng toolchains from source and takes 30–90+ minutes per
-target.
+target. **Skip it on a first install**; Bootlin is enough for this device.
 
 ```sh
 bash scripts/build/build-koxtoolchain.sh --target kindlehf
@@ -48,12 +51,13 @@ Output goes to `~/x-tools/arm-kindlehf-linux-gnueabihf`. `build-kindlehf.sh`
 prefers `~/x-tools` automatically when it exists; remove or rename it to fall
 back to Bootlin.
 
-## 3.3 Fedora COPR compat toolchain (compile checks only)
+## 3.3 Fedora COPR compat toolchain (optional, compile checks only)
 
 `wsl-make-compat-toolchain.sh` symlinks the distro ARM compiler into the
 expected names. It is fine for a quick compile test, but the system glibc is
-newer than the device. **Never deploy a binary built this way** unless
-`readelf` proves the required GLIBC versions are acceptable.
+newer than the device. **Skip it on a first install; never deploy a binary
+built this way** unless `readelf` proves the required GLIBC versions are
+acceptable.
 
 ```sh
 bash scripts/build/wsl-make-compat-toolchain.sh

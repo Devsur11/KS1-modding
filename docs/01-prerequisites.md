@@ -17,10 +17,9 @@ device and host already satisfy it.
 > workspace starts from a device where both already work. Do that first; no
 > script here can bootstrap it.
 
-Do not continue if `bash scripts/device/kindle-ssh.sh 'uname -a'` does not
-return an ARMv7 hard-float kernel with a writable `/mnt/us`. That helper reads
-the connection from `.env`; create it in
-[02-host-setup.md](02-host-setup.md#26-create-and-edit-env).
+The actual connection is configured later in
+[02-host-setup.md](02-host-setup.md); the device check runs at the end of that
+page, after the repository and `.env` exist.
 
 ## Host
 
@@ -67,3 +66,9 @@ lists which.
 - Backups created by the scripts live in `backups/` and stay local.
 - Device serial numbers and account identifiers must not be added to notes or
   tests; use redacted examples.
+
+## Success
+
+You know the device is a Scribe 1 on 5.20.3, you have a host with WSL2 Fedora,
+and you have at least 10 GB free on the drive that holds the WSL image. Continue
+with [02-host-setup.md](02-host-setup.md).

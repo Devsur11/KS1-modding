@@ -181,7 +181,7 @@ KINDLE_HOST is not set. Copy .env.example to .env and edit it.
 | `kindle-backup.sh` | `[--host H] [--port P] [--user U] [--key PATH] [--out DIR] [--emulator]` |
 | `kindle-deploy.sh` | `[--host H] [--port P] [--user U] [--key PATH] [--target T] [--dist DIR] [--skip-backup] [--no-restart] [--emulator]` |
 | `kindle-ssh.sh` | `[--emulator] [command ...]`; opens a shell with no command |
-| `kindle-scp.sh` | `[--emulator] LOCAL REMOTE_PATH` |
+| `kindle-scp.sh` | `[--emulator] LOCAL REMOTE_PATH`; `[--emulator] --download REMOTE_PATH LOCAL` |
 | `clear-kpp-crash-data.sh` | Install to `/mnt/us/documents`; `[--dry-run]` |
 
 ### Emulator (`scripts/emulator/`)
@@ -225,15 +225,16 @@ Update this table when a pin changes.
 .env                         local configuration (ignored)
 .env.example                 configuration template and documentation
 docs/01-prerequisites.md     device/host/account requirements
-docs/02-host-setup.md        WSL, Node, Python, clone, .env
+docs/02-host-setup.md        WSL, clone, dependencies, .env
 docs/03-toolchain.md         Bootlin/koxtoolchain, glibc rule
-docs/04-device-sdk.md        eink-sdk/opkg bootstrap and activation
-docs/05-build.md             build flags, mirror, output, IPK note
-docs/06-deploy.md            backup, deploy, verify, rollback
+docs/04-device-sdk.md        eink-sdk/opkg bootstrap, backup, offline feed
+docs/05-build.md             first build, rebuild, output, IPK note
+docs/06-deploy.md            backup, deploy, verify, rollback, return to stock
 docs/07-extensions.md        extension catalog and prerequisites
 docs/08-emulator.md          optional QEMU loop
 docs/09-troubleshooting.md   symptom → fix
 docs/10-reference.md         this file
+docs/11-development.md       extension development and workbench
 knowledge/                   dated engineering log + index
 tests/                       offline fixtures
 ```

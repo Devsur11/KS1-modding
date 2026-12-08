@@ -146,7 +146,7 @@ monorepo's duplicate package names; always use the standalone flow below).
   component, so every loop that assumes one must exclude them: route creation
   and footer buttons in `ui/adapters/tabs.js`, `visibleTabs` in
   `preview/app.jsx`. Missing an exclusion creates a phantom tab that freezes
-  KPP when pressed (happened with `workplace-tab`). Validation in
+  KPP when pressed. Validation in
   `ui/host/contributions.js` must also skip the component requirement for them.
 - **Direct-copy deploy must replicate opkg hooks.** `tools/packaging/ipk.py`
   `postinst` copies `kppmods.sh` to `/mnt/us/documents/kppmods.sh` (the library

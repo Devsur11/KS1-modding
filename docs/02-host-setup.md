@@ -12,18 +12,54 @@ wsl --install -d FedoraLinux-44
 wsl -d FedoraLinux-44
 ```
 
-Inside Fedora, update the base image and verify the repo is visible:
+Inside Fedora, update the base image:
 
 ```sh
 sudo dnf update -y
-ls /mnt/c/Users/<you>/<path>/kindle-modding
 ```
 
 `WSL_DISTRO` in `.env` selects the distro used by the PowerShell wrappers.
 The recommended sample is `FedoraLinux-44`, which matches
 `scripts/build/wsl-install-deps.sh`; set the name you installed.
 
-## 2.2 Install build dependencies
+**Success:** `wsl -d FedoraLinux-44` opens a Fedora shell.
+
+## 2.2 Clone the workspace inside WSL
+
+Do the clone and all later Git operations **inside WSL**, not in PowerShell. A
+Windows checkout can introduce CRLF line endings and break the shell scripts.
+
+```sh
+sudo dnf install -y git
+git clone https://github.com/Devsur11/KS1-modding.git kindle-modding
+cd kindle-modding
+git submodule update --init kppmods eink-opkg-beta react-kindle
+```
+
+Add the emulator only when needed:
+
+```sh
+git submodule update --init eink-emulator
+```
+
+Never use `--recursive`: the emulator's QEMU submodule requires a
+runner-specific commit (see [08-emulator.md](08-emulator.md)).
+
+Confirm the pins:
+
+```sh
+git submodule status
+```
+
+You should see four entries. A leading `-` on `eink-emulator` is normal when
+you skipped the optional emulator. A `+` means a submodule working tree differs
+from the recorded commit.
+
+**Success:** the repository is at
+`/mnt/c/Users/<you>/<path>/kindle-modding` and `git submodule status` lists the
+three required submodules without `+`.
+
+## 2.3 Install build dependencies
 
 From the repository root, inside WSL:
 
@@ -46,15 +82,19 @@ git --version
 rsvg-convert --version
 ```
 
-## 2.3 Node versions
+**Success:** all five commands print a version.
+
+## 2.4 Node versions (Node 16 is optional)
 
 | Use | Version | Why |
 | --- | --- | --- |
 | kppmods UI build, browser workbench | Node 24.x | `engines` in `kppmods/package.json` |
 | standalone `react-kindle` apps | 16.20.2 | Metro 0.66 breaks on newer Node |
 
-Do not switch the system Node to 16. Keep Node 24 as the default and select 16
-only inside the app directory. For example, with `nvm`:
+**Optional, skip on first install:** install Node 16 only if you build
+standalone `react-kindle` apps. Do not switch the system Node to 16. Keep Node
+24 as the default and select 16 only inside the app directory. For example,
+with `nvm`:
 
 ```sh
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
@@ -75,10 +115,11 @@ Alternatively install Node 16 under `~/node16` and prefix `PATH` per command:
 PATH="$HOME/node16/bin:$PATH" npm run build -- 5.20.3
 ```
 
-## 2.4 Python
+**Success (optional):** `node --version` is `v16.20.2` inside `MyApp`.
 
-Python 3.10+ is enough for the build helpers and tests. The optional lint
-environment is pinned by kppmods:
+## 2.5 Python (linting is optional)
+
+Python 3.10+ is needed by the build helpers. The lint environment is optional:
 
 ```sh
 python3 -m venv .venv
@@ -88,32 +129,8 @@ pip install -r kppmods/requirements-dev.txt
 
 The `.venv/` directory is local and ignored by Git.
 
-## 2.5 Clone the workspace
-
-```sh
-git clone https://github.com/Devsur11/KS1-modding.git kindle-modding
-cd kindle-modding
-git submodule update --init kppmods eink-opkg-beta react-kindle
-```
-
-Add the emulator only when needed:
-
-```sh
-git submodule update --init eink-emulator
-```
-
-Never use `--recursive`: the emulator's QEMU submodule requires a
-runner-specific commit (see [08-emulator.md](08-emulator.md)).
-
-Confirm the pins:
-
-```sh
-git submodule status
-```
-
-You should see four commits, one per submodule. A leading `-` means the
-submodule is not initialized; a `+` means the working tree is ahead of the
-recorded commit.
+**Success:** `python3 --version` is 3.10 or newer. The lint environment is not
+required for a build.
 
 ## 2.6 Create and edit `.env`
 
@@ -124,8 +141,8 @@ template and edit it:
 cp .env.example .env
 ```
 
-`.env` is ignored by Git. `.env.example` is the documentation for every value;
-the full reference is in [10-reference.md](10-reference.md#102-environment-variables).
+`.env` is ignored by Git. `.env.example` documents every value; the full
+reference is in [10-reference.md](10-reference.md#102-environment-variables).
 
 The minimum you normally change:
 
@@ -147,6 +164,9 @@ KINDLE_KEY=~/.ssh/id_ed25519
 WSL_DISTRO=FedoraLinux-44
 ```
 
+If your SSH access comes from KOReader's SSH server, set
+`KINDLE_PORT=2222` (see [07-extensions.md](07-extensions.md#77-quick-tools)).
+
 `FedoraLinux-44` is the recommended sample and matches the dependency script;
 set the distro you actually installed. For Debian/Ubuntu, adapt the package
 list in `scripts/build/wsl-install-deps.sh`.
@@ -165,16 +185,22 @@ On Windows, `KINDLE_KEY` is a WSL path. If the key only exists on the Windows
 side, set `WIN_SSH_KEY=/mnt/c/Users/<you>/.ssh/<key>`; it is copied to `~/.ssh`
 with mode 600 on first use.
 
-Verify the device settings without touching the device:
+**Success:** `.env` has a real `KINDLE_HOST` and `WSL_DISTRO`, and the key path
+points at an existing key (or `WIN_SSH_KEY` does).
+
+## 2.7 Verify the device connection
+
+This only reads `uname`; it does not change anything on the device.
 
 ```sh
 bash scripts/device/kindle-ssh.sh 'uname -a'
 ```
 
-When `KINDLE_HOST` is empty, device scripts stop with a message pointing back
-to `.env.example`.
+**Success:** the output shows an ARMv7 hard-float kernel and the device answers
+without a password prompt. If `KINDLE_HOST` is empty, the script tells you to
+edit `.env`.
 
-## 2.7 Native Linux
+## 2.8 Native Linux
 
 Install the same packages with your distro's package manager. `dnf` names are
 in `scripts/build/wsl-install-deps.sh`; for Debian/Ubuntu the equivalents are
@@ -182,6 +208,6 @@ in `scripts/build/wsl-install-deps.sh`; for Debian/Ubuntu the equivalents are
 librsvg2-bin rsync curl git`. The shell scripts derive the repository root
 from their own location, so no path edits are required.
 
-## 2.8 Next
+## 2.9 Next
 
 Install the cross-toolchain: [03-toolchain.md](03-toolchain.md).
