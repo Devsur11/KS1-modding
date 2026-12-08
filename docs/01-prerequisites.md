@@ -32,7 +32,7 @@ Choose one:
 
 | Requirement | Version | Notes |
 | --- | --- | --- |
-| WSL distro | Fedora 44 | Set `WSL_DISTRO` in `.env` (sample `Ubuntu`) |
+| WSL distro | Fedora (recommended) | Set `WSL_DISTRO` in `.env`; sample `FedoraLinux-44` |
 | Disk | ≥ 10 GB free | Submodules ~1 GB, build mirror + toolchain + emulator ~5–7 GB |
 | Node.js | 24.x | Required by the kppmods UI build |
 | Node.js | 16.20.2 | Only for standalone `react-kindle` apps; Metro 0.66 breaks on newer Node |

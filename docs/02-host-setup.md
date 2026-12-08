@@ -20,7 +20,8 @@ ls /mnt/c/Users/<you>/<path>/kindle-modding
 ```
 
 `WSL_DISTRO` in `.env` selects the distro used by the PowerShell wrappers.
-The sample uses `Ubuntu`; set the name you installed.
+The recommended sample is `FedoraLinux-44`, which matches
+`scripts/build/wsl-install-deps.sh`; set the name you installed.
 
 ## 2.2 Install build dependencies
 
@@ -134,7 +135,7 @@ The minimum you normally change:
 | `KINDLE_PORT` | `22` or `2222` | SSH port |
 | `KINDLE_USER` | `root` | SSH user |
 | `KINDLE_KEY` | `~/.ssh/id_ed25519` | Private key |
-| `WSL_DISTRO` | `Ubuntu` | Distro used by the PowerShell wrappers |
+| `WSL_DISTRO` | `FedoraLinux-44` | Distro used by the PowerShell wrappers (recommended) |
 
 Example `.env`:
 
@@ -143,12 +144,12 @@ KINDLE_HOST=192.168.1.50
 KINDLE_PORT=22
 KINDLE_USER=root
 KINDLE_KEY=~/.ssh/id_ed25519
-WSL_DISTRO=Ubuntu
+WSL_DISTRO=FedoraLinux-44
 ```
 
-`Ubuntu` is a generic sample; set the distro you actually installed. The
-provided `wsl-install-deps.sh` targets Fedora, so use a Fedora distro there or
-adapt its package list.
+`FedoraLinux-44` is the recommended sample and matches the dependency script;
+set the distro you actually installed. For Debian/Ubuntu, adapt the package
+list in `scripts/build/wsl-install-deps.sh`.
 
 Rules:
 

@@ -106,7 +106,7 @@ KINDLE_PORT=<ssh-port>
 KINDLE_USER=<ssh-user>
 KINDLE_KEY=~/.ssh/id_ed25519
 # WIN_SSH_KEY=/mnt/c/Users/<you>/.ssh/id_ed25519
-WSL_DISTRO=<your-wsl-distro>
+WSL_DISTRO=FedoraLinux-44  # recommended; the dependency script targets Fedora
 ```
 
 The concrete values stay in the user's local env file, not in Git.

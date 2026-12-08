@@ -89,7 +89,7 @@ fine.
 | `WIN_SSH_KEY` | no | empty | Optional Windows-side key used when `KINDLE_KEY` is missing |
 | `KINDLE_HOSTKEYS` | no | empty | Optional known-hosts file |
 | `KINDLE_ENV_FILE` | no | `<repo>/.env` | Load a different env file |
-| `WSL_DISTRO` | **yes** | `Ubuntu` | Distro used by the PowerShell wrappers |
+| `WSL_DISTRO` | **yes** | `FedoraLinux-44` (recommended) | Distro used by the PowerShell wrappers |
 | `KPPMODS_URL` | no | upstream URL | Clone source for the build mirror (point at the project fork for custom extensions) |
 | `LINUX_SRC` | no | `~/kppmods` | WSL-native build mirror |
 | `DIST_HF` | no | `$LINUX_SRC/dist/kindlehf` | kindlehf payload |
