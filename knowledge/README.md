@@ -67,14 +67,14 @@ evidence changes a diagnosis or a fix is verified.
   with twelve off/on option toggles (including Recently added x, Home ads and
   Kindle+ filters). Native libs read a flat
   `/mnt/us/scribe-toolkit-settings.json` mirror; Carafe, Quick notes,
-  Workspace, stylus keyboard and the five 2025 features are independently
+  Workspace, stylus keyboard and the five 2026 features are independently
   gated. Deployed 2026-12-07 16:18 as a 32-toggle build covering Alexa,
   Carafe extras, Notebook Insights, Field Test, FastSync, GPC identity, weblab
   groups and a dedicated notebook-migration toggle (off). `workplace-tab` and
   the three merged blocker extensions are deleted. The settings writer now
   takes a JSON payload; the earlier `$10` bug is eliminated.
 
-- [2026-12-07: Opt-in 2025 feature toggles in new-navigation](2026-12-07-new-navigation-feature-toggles.md)
+- [2026-12-07: Opt-in 2026 feature toggles in new-navigation](2026-12-07-new-navigation-feature-toggles.md)
   — extended `new-navigation` 1.1.0 with five off-by-default toggles for
   notebook templates, the new notebook flow, link preview, AI handwriting and
   AI search. Adds a KPP module that writes the stock KFT toggle files and
@@ -212,6 +212,10 @@ problem, evidence and root cause, failed attempts and why they failed, final
 changes, reproducible commands, validation and limits, backup/rollback paths,
 and relevant repository/commit references. Update an existing note for follow-up
 work on the same topic. Keep this index current.
+
+Local addresses and usernames in these notes are redacted as `<kindle-ip>`,
+`<old-kindle-ip>` and `<you>`. Older Git commits may still contain the original
+values; this is a raw engineering log, not a public setup guide.
 
 Do not commit firmware, raw Home feed/account data, screenshots, credentials,
 backups or build payloads. Use minimal sanitized examples. A successful build or

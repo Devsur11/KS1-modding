@@ -24,7 +24,7 @@ These 16 are in `kppmods/release.json` and appear in the payload.
 | `antidox` | 2.0.0-r23 | UI | Hides owner/device/Wi-Fi identifiers until pressed | — |
 | `hide-help` | 2.0.0-r23 | UI | Removes Help entries | — |
 | `hide-legal` | 2.0.0-r23 | UI | Removes Legal/Regulatory entries | — |
-| `scribe-toolkit` | 2.0.0 | UI + native | Carafe navigation, Quick notes, Workspace, stylus keyboard, 2025 feature toggles | Firmware symbols; optional assets/account |
+| `scribe-toolkit` | 2.0.0 | UI + native | Carafe navigation, Quick notes, Workspace, stylus keyboard, 2026 feature toggles | Firmware symbols; optional assets/account |
 | `browser-downloads` | 1.6.0 | UI + action | Stock Chromium with the download allowlist patched in memory | `/usr/bin/chromium/kindle_browser`, matching build |
 
 ## 7.2 Enable, disable, reload
@@ -123,8 +123,9 @@ is a separate project; this workspace does not bundle it.
   - host keys in the same directory
   - default port 2222 (the extension's own `sshPort` setting, not `.env`)
 - If KOReader's SSH server is how you reach the device, set `KINDLE_PORT=2222`
-  in `.env`. The extension's `sshPort` setting controls the server it starts;
-  the two values are related but configured separately.
+  in `.env`. USBnet setups also commonly use 2222; stock/ordinary SSH uses 22.
+  The extension's `sshPort` setting controls the server it starts; the two
+  values are related but configured separately.
 - A stock Kindle has no dropbear; without KOReader the SSH button cannot work.
   The fallback path tries system dropbear if present (emulator), not stock
   firmware.

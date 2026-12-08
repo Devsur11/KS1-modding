@@ -120,7 +120,7 @@ git -C kppmods push -u fork feature/carafe-quick-settings
 - `bash -n` passes for every shell script (run after the reorg).
 - `python3 tests/test-clear-kpp-crash-data.py` passes with the moved path.
 - The PowerShell wrappers parse and resolve the repo root; no hard-coded
-  `C:\Users\<you>` paths remain outside the historical notes.
+  user-specific paths remain outside the historical notes.
 - Documentation links were checked against the final file names.
 
 ## Limitations

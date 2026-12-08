@@ -2,7 +2,7 @@
 
 A reproducible workspace for turning a Kindle Scribe (1st generation, firmware
 5.20.3) into a fully customised **KPP Mods** device: Scribe Toolkit (Carafe
-navigation, Home Quick notes, Workspace folders, stylus keyboard and the 2025
+navigation, Home Quick notes, Workspace folders, stylus keyboard and the 2026
 feature toggles), Kindle Package Manager, unlocked browser downloads, EPUB
 reader, Home cleanup, quick settings and the build/deploy/backup tooling that
 keeps all of it working.

@@ -18,14 +18,24 @@ clones/updates the WSL copy. `EMU_DIR` and the other emulator values are set in
 
 ## 8.2 First-time setup
 
+The QEMU submodule URL uses SSH; configure the HTTPS rewrite once (the setup
+script also does this):
+
+```sh
+git config --global url.https://github.com/.insteadOf git@github.com:
+```
+
+Then run the setup scripts:
+
 ```sh
 bash scripts/emulator/wsl-emulator-setup.sh
 bash scripts/emulator/wsl-emulator-tools.sh
 bash scripts/emulator/wsl-emulator-qemu-tip.sh
 ```
 
-- `wsl-emulator-setup.sh` installs QEMU build deps, builds/installs
-  `kindletool`, clones the runner and initializes the QEMU submodule.
+- `wsl-emulator-setup.sh` installs QEMU build deps, sets the Git rewrite, builds
+  and installs `kindletool`, clones the runner and initializes the QEMU
+  submodule.
 - `wsl-emulator-tools.sh` installs the `kindletool` stdin-safe wrapper and
   ensures the QEMU submodule is present.
 - `wsl-emulator-qemu-tip.sh` pins QEMU to the `eink-emulator` branch tip
@@ -36,8 +46,17 @@ Firmware images are not committed. Import one only if you have it:
 
 ```sh
 # set EMU_UPDATE_BIN in .env, then:
-bash scripts/emulator/wsl-emulator-qemu-tip.sh
+bash scripts/emulator/import-firmware.sh
 ```
+
+Create the persistent machine after the firmware is available:
+
+```sh
+bash scripts/emulator/create-instance.sh
+```
+
+That uses `EMU_MACHINE`, `EMU_MODEL`, `EMU_PROFILE` and `EMU_FIRMWARE` from
+`.env` (defaults: `scribe1-demo`, `kindle-scribe-1`, `dvt`, `5.20.3`).
 
 ## 8.3 The instance
 
@@ -54,8 +73,10 @@ The default instance (edit in `.env` if you use another):
 | Key | `EMU_KEY` (default `$EMU_DIR/build/ssh/id_ed25519`) |
 | QMP socket | `$EMU_DIR/machines/$EMU_MACHINE/$EMU_MACHINE.qmp.sock` |
 
-It is not running by default. The emulator ports deliberately avoid the real
-Kindle's SSH port.
+It is not running by default. Create it once with
+`bash scripts/emulator/create-instance.sh` if it does not exist (`eink list`
+shows the machines). The emulator ports deliberately avoid the real Kindle's
+SSH port.
 
 ## 8.4 Run it
 
@@ -151,8 +172,6 @@ All read `EMU_*` from `.env`; command-line arguments override.
 ## 8.9 Known deviations (do not "fix")
 
 - QEMU is pinned to the branch tip; the upstream pin is orphaned.
-- WSL Git needs `url.https://github.com/.insteadOf git@github.com:` or the QEMU
-  submodule hangs on SSH auth.
 - `kindletool` needs the `/dev/null` stdin wrapper under `wsl --exec`.
 - `kppmod status` / `list` print empty while the broker is preparing after a
   reload; SSH can stall under first-boot load. Both are transient.

@@ -97,7 +97,7 @@ cp .env.example .env
 bash scripts/device/kindle-ssh.sh 'uname -a'
 ```
 
-A local configuration needs only the real values in the local env file, for
+The local configuration needs only the real values in the local env file, for
 example:
 
 ```dotenv

@@ -164,8 +164,9 @@ KINDLE_KEY=~/.ssh/id_ed25519
 WSL_DISTRO=FedoraLinux-44
 ```
 
-If your SSH access comes from KOReader's SSH server, set
-`KINDLE_PORT=2222` (see [07-extensions.md](07-extensions.md#77-quick-tools)).
+If your SSH access comes from USBnet or KOReader's SSH server, set
+`KINDLE_PORT=2222`; stock/ordinary SSH uses 22. Set it to whichever port your
+SSH server actually listens on (see [07-extensions.md](07-extensions.md#77-quick-tools)).
 
 `FedoraLinux-44` is the recommended sample and matches the dependency script;
 set the distro you actually installed. For Debian/Ubuntu, adapt the package

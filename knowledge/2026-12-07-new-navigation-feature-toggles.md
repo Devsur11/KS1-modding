@@ -1,4 +1,4 @@
-# 2026-12-07 — Opt-in 2025 feature toggles in new-navigation
+# 2026-12-07 - Opt-in 2026 feature toggles in new-navigation
 
 > Superseded by the Scribe Toolkit merge
 > (`2026-12-07-scribe-toolkit-merge.md`). The five feature toggles now live in
@@ -7,7 +7,7 @@
 
 ## Goal
 
-Add the requested 2025 Scribe features to the existing `new-navigation`
+Add the requested 2026 Scribe features to the existing `new-navigation`
 extension, with five settings toggles that are **off by default**:
 
 - new notebook templates (`GPCNotebookTemplatePicker`)
@@ -76,7 +76,7 @@ and `AnnotationNotebookS` have no simple getter; they rely on the KFT files.
 
 ## Fonts
 
-The 2025 handwriting models were already extracted on this machine:
+The 2026 handwriting models were already extracted on this machine:
 
 - `/home/<you>/nav-analysis/s3-root/app/refine/hw_fonts.f32bin`
   (707,870 bytes, SHA-256 `566a4fd7…0ed732e`)
@@ -134,7 +134,7 @@ deployed yet; fonts are not installed.
 - `new-navigation` is now **1.1.0**; the runtime lists the
   `new-navigation.scribe-extras` plugin and its preload.
 - `kppmod status` native entries show
-  `Scribe 2025 feature toggles off; no patches` and `errors: 0`.
+  `Scribe 2026 feature toggles off; no patches` and `errors: 0`.
 - All five settings are present and false:
   `notebookTemplates`, `newNotebooks`, `linkPreview`, `aiHandwriting`,
   `aiSearch`.

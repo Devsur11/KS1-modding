@@ -49,7 +49,6 @@ git -C kppmods switch main
 git -C kppmods add -A
 git -C kppmods commit -m "describe the change"
 git -C kppmods push fork main
-cd ..              # back to the workspace
 git add kppmods
 git commit -m "kppmods: update fork pin"
 ```
@@ -83,14 +82,14 @@ fine.
 | Variable | Required | Example / default | Meaning |
 | --- | --- | --- | --- |
 | `KINDLE_HOST` | **yes** | `192.168.1.50` | Device address; no scheme |
-| `KINDLE_PORT` | no | `22` | SSH port (`2222` for USBnet) |
+| `KINDLE_PORT` | no | `22` | SSH port: 22 for stock/ordinary SSH, 2222 for USBnet or KOReader dropbear |
 | `KINDLE_USER` | no | `root` | SSH user |
 | `KINDLE_KEY` | no | `~/.ssh/id_ed25519` | Private key; `/mnt/c/...` keys are staged with mode 600 |
 | `WIN_SSH_KEY` | no | empty | Optional Windows-side key used when `KINDLE_KEY` is missing |
 | `KINDLE_HOSTKEYS` | no | empty | Optional known-hosts file |
 | `KINDLE_ENV_FILE` | no | `<repo>/.env` | Load a different env file |
 | `WSL_DISTRO` | **yes** | `FedoraLinux-44` (recommended) | Distro used by the PowerShell wrappers |
-| `KPPMODS_URL` | no | upstream URL | Clone source for the build mirror (point at the project fork for custom extensions) |
+| `KPPMODS_URL` | no | `https://github.com/Devsur11/kppmods` | Clone source for the build mirror (the fork with the custom extensions) |
 | `LINUX_SRC` | no | `~/kppmods` | WSL-native build mirror |
 | `DIST_HF` | no | `$LINUX_SRC/dist/kindlehf` | kindlehf payload |
 | `DIST_PW2` | no | `$LINUX_SRC/dist/kindlepw2` | kindlepw2 payload |
@@ -100,6 +99,9 @@ fine.
 | `KPPMODS_TOOLCHAIN_ROOT` | no | set by build | CMake toolchain override |
 | `EMU_DIR` | no | `~/eink-emulator` | Emulator runner (WSL) |
 | `EMU_MACHINE` | no | `scribe1-demo` | Emulator instance name |
+| `EMU_MODEL` | no | `kindle-scribe-1` | Model used by `eink create` |
+| `EMU_PROFILE` | no | `dvt` | Hardware profile used by `eink create` |
+| `EMU_FIRMWARE` | no | `5.20.3` | Firmware version used by `eink create` |
 | `EMU_USER` | no | `root` | Emulator SSH user |
 | `EMU_HOST` | no | `127.0.0.1` | Emulator address |
 | `EMU_SSH_PORT` | no | `4042` | Emulator SSH port |
@@ -182,14 +184,14 @@ KINDLE_HOST is not set. Copy .env.example to .env and edit it.
 | `kindle-deploy.sh` | `[--host H] [--port P] [--user U] [--key PATH] [--target T] [--dist DIR] [--skip-backup] [--no-restart] [--emulator]` |
 | `kindle-ssh.sh` | `[--emulator] [command ...]`; opens a shell with no command |
 | `kindle-scp.sh` | `[--emulator] LOCAL REMOTE_PATH`; `[--emulator] --download REMOTE_PATH LOCAL` |
-| `clear-kpp-crash-data.sh` | Install to `/mnt/us/documents`; `[--dry-run]` |
+| `clear-kpp-crash-data.sh` | Install to `/mnt/us/documents`; `[--dry-run]`; see [09.2](09-troubleshooting.md#92-clear-kpp-crash-data) |
 
 ### Emulator (`scripts/emulator/`)
 
 `wsl-emulator-setup.sh`, `wsl-emulator-tools.sh`,
-`wsl-emulator-qemu-tip.sh`, `wsl-emu-sdl.sh`, `wsl-emu-check.sh`,
-`wsl-emu-cli.sh`, `wsl-emu-diag.sh`, `wsl-emu-deepdiag.sh`,
-`wsl-emu-kpp.sh`, `wsl-emu-ui.sh`, `wsl-emu-verify.sh`,
+`wsl-emulator-qemu-tip.sh`, `import-firmware.sh`, `create-instance.sh`,
+`wsl-emu-sdl.sh`, `wsl-emu-check.sh`, `wsl-emu-cli.sh`, `wsl-emu-diag.sh`,
+`wsl-emu-deepdiag.sh`, `wsl-emu-kpp.sh`, `wsl-emu-ui.sh`, `wsl-emu-verify.sh`,
 `wsl-emu-watchdog.sh`, `run.sh`. See [08-emulator.md](08-emulator.md).
 
 ### Tools (`scripts/tools/`)

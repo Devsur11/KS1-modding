@@ -9,6 +9,8 @@ df -h "$HOME" | tail -1
 echo "=== host deps ==="
 sudo dnf install -y ninja-build meson glib2-devel pixman-devel zlib-devel \
   libffi-devel e2fsprogs zstd perl make dtc python3-pip 2>&1 | tail -2
+echo "=== submodule URL rewrite (QEMU uses SSH) ==="
+git config --global url.https://github.com/.insteadOf git@github.com:
 echo "=== kindletool ==="
 if ! command -v kindletool >/dev/null; then
   rm -rf "$HOME/kindletool"

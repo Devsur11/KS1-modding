@@ -31,7 +31,7 @@ All options are toggles under **Settings → Mods → Scribe Toolkit**:
 | `aiHandwriting` | false | Scribe AI / Notebook Insights / AI templates / RealtimeRefine |
 | `aiSearch` | false | CogniSearch, Sherpa, handwriting search, pinned content, indexer |
 
-Existing behavior stays on by default; the 2025 features stay off.
+Existing behavior stays on by default; the 2026 features stay off.
 
 ## Structure
 
@@ -49,7 +49,7 @@ Existing behavior stays on by default; the 2025 features stay off.
   included only when `quickNotes` is also on.
 - `native/stylus-keyboard.cpp` — answers the canvas treatment only when
   `penKeyboard` is on.
-- `native/scribe-extras.cpp` — feature getters/KFT files for the five 2025
+- `native/scribe-extras.cpp` - feature getters/KFT files for the five 2026
   toggles; reads the shared mirror.
 - `native/quickstepd-gate.cpp` — the UX-refresh shim, started only by
   `scripts/apply-swipe-up.sh`.
@@ -104,9 +104,9 @@ Existing behavior stays on by default; the 2025 features stay off.
 - Native logs:
   - `Scribe Toolkit: Home Quick notes and Workspace defaults enabled`
   - `Carafe library-rearch gates patched in KPP memory`
-  - `Scribe Toolkit 2025 features off; no patches`
+  - `Scribe Toolkit 2026 features off; no patches`
 - `/mnt/us/scribe-toolkit-settings.json` exists with
-  `navigation/quickNotes/workspaceFolders/penKeyboard: true` and the five 2025
+  `navigation/quickNotes/workspaceFolders/penKeyboard: true` and the five 2026
   features `false`. The three Home cleanup toggles were added after this
   deployment; the next build writes them too.
 - The three Carafe flags still contain `T1`.
@@ -132,7 +132,7 @@ Existing behavior stays on by default; the 2025 features stay off.
 - Deployed at 15:46 as build `20261207-154604`, runtime `runtime.tv4Fm1`,
   backup `backups/kindle-backup-20261207-154604.tgz`.
 - The device runtime lists only `scribe-toolkit` for these features; native
-  errors 0; `2025 features off`; `kb` and `quickstepd` still map the toolkit
+  errors 0; `2026 features off`; `kb` and `quickstepd` still map the toolkit
   preloads.
 
 ### Bug found and fixed: `$10`/`$11`/`$12`

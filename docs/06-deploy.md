@@ -144,7 +144,7 @@ Package Manager, Kindle Tools and Browser Unlocked are on; the rest are off.
 
 Then open **Settings → Mods → Scribe Toolkit**. The page should list the toolkit toggles
 (Carafe navigation, Home Quick notes, Workspace folders, Stylus keyboard and
-the opt-in 2025 features). If the entry is missing, check `kppmod status` and
+the opt-in 2026 features). If the entry is missing, check `kppmod status` and
 the runtime log before changing anything.
 
 A clean status is not visual proof; open the screen. Framebuffer capture notes
