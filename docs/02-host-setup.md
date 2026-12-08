@@ -156,6 +156,10 @@ Rules:
 - Windows-created CRLF files are converted while loading, so a `.env` saved by
   a Windows editor works.
 
+On Windows, `KINDLE_KEY` is a WSL path. If the key only exists on the Windows
+side, set `WIN_SSH_KEY=/mnt/c/Users/<you>/.ssh/<key>`; it is copied to `~/.ssh`
+with mode 600 on first use.
+
 Verify the device settings without touching the device:
 
 ```sh
