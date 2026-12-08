@@ -6,6 +6,13 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-12-08: Central `.env` configuration, no hard-coded SSH data](2026-12-08-env-configuration.md)
+  — all device/build/emulator settings moved to a gitignored `.env` with a
+  committed `.env.example`; shell loader and PowerShell parser share it,
+  `--emulator` uses `EMU_*`, and docs no longer contain a concrete Kindle
+  address, port, user or key. Records the parser rules, the missing-host error,
+  the tool-policy block on creating `.env`, and the validation.
+
 - [2026-12-07: Repository reorganisation, submodules and complete docs](2026-12-07-repo-submodules-and-docs.md)
   — turned the flat workspace into a documented repository: `kppmods`,
   `eink-opkg-beta`, `react-kindle` and `eink-emulator` are submodules; scripts

@@ -1,16 +1,18 @@
 # Backup Kindle kppmods files to .\backups over SSH.
-# Usage: .\Kindle-Backup.ps1 [-KindleHost <kindle-ip>] [-Port 2222] [-User root] [-Key <path>]
+# Connection settings come from .env unless overridden by parameters.
+# Usage: .\Kindle-Backup.ps1 [-KindleHost H] [-Port P] [-User U] [-Key PATH]
 param(
-    [string]$KindleHost = "<kindle-ip>",
-    [int]$Port = 2222,
-    [string]$User = "root",
-    [string]$Key = (Join-Path $env:USERPROFILE '.ssh\id_ed25519_kindle')
+    [string]$KindleHost = "",
+    [int]$Port = 0,
+    [string]$User = "",
+    [string]$Key = ""
 )
 . "$PSScriptRoot\_common.ps1"
 
-$wslKey = $Key
-if (Test-Path -LiteralPath $Key) { $wslKey = Convert-WindowsPathToWsl $Key }
+$pass = @()
+if ($KindleHost) { $pass += @("--host", $KindleHost) }
+if ($Port -gt 0) { $pass += @("--port", "$Port") }
+if ($User) { $pass += @("--user", $User) }
+if ($Key) { $pass += @("--key", (Resolve-KeyPath $Key)) }
 
-Invoke-RepoBash 'scripts/device/kindle-backup.sh' @(
-    "--host", $KindleHost, "--port", "$Port", "--user", $User, "--key", $wslKey
-)
+Invoke-RepoBash 'scripts/device/kindle-backup.sh' $pass

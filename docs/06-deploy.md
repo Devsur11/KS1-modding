@@ -24,11 +24,12 @@ plus text logs. It never touches the stock root filesystem.
 ## 6.2 Preflight
 
 ```sh
-# On the host: the payload exists
-test -f ~/kppmods/dist/kindlehf/usr/bin/kppmod && echo payload-ok
+# On the host: the payload exists (DIST_HF comes from .env)
+. scripts/lib/kindle-env.sh
+test -f "$DIST_HF/usr/bin/kppmod" && echo payload-ok
 
 # On the device: the SDK store exists (see 04-device-sdk.md)
-ssh -p 2222 root@<kindle-ip> 'ls -d /mnt/us/.eink-sdk && echo sdk-ok'
+bash scripts/device/kindle-ssh.sh 'ls -d /mnt/us/.eink-sdk && echo sdk-ok'
 ```
 
 The deploy script aborts if `/mnt/us/.eink-sdk` is missing. That is intentional:
@@ -55,15 +56,16 @@ Flags:
 
 | Flag | Effect |
 | --- | --- |
-| `--host H` / `--port P` / `--user U` / `--key PATH` | Override the device connection |
+| `--host H` / `--port P` / `--user U` / `--key PATH` | Override the `.env` connection |
+| `--emulator` | Use the `EMU_*` connection from `.env` |
 | `--target kindlehf\|kindlepw2` | Select `DIST_HF` / `DIST_PW2` |
 | `--dist DIR` | Use a payload directory other than `DIST_HF`/`DIST_PW2` |
 | `--skip-backup` | Do not create a PC-side backup first |
 | `--no-restart` | Install files/links but skip activation and reload |
 
-Defaults come from `scripts/lib/kindle-env.sh`
-(`KINDLE_HOST=<kindle-ip>`, `KINDLE_PORT=2222`, `KINDLE_USER=root`,
-`KINDLE_KEY=~/.ssh/id_ed25519_kindle`).
+Connection defaults come from `.env` (`KINDLE_HOST`, `KINDLE_PORT`,
+`KINDLE_USER`, `KINDLE_KEY`). See
+[02-host-setup.md](02-host-setup.md#26-create-and-edit-env).
 
 ## 6.4 What deploy does
 
@@ -85,7 +87,7 @@ Files copied by hand without a manifest are invisible after activation.
 ## 6.5 Verify
 
 ```sh
-ssh -p 2222 root@<kindle-ip> '
+bash scripts/device/kindle-ssh.sh '
   . /var/local/kindle-opkg/env
   kppmod status
   kppmod list
@@ -104,8 +106,7 @@ Screenshots can be inspected without writing to the device; see the note in
 The runtime is gone from RAM by design:
 
 ```sh
-sh /mnt/us/.eink-sdk/control/activate
-/var/run/eink-sdk/usr/bin/kppmods-start
+bash scripts/device/kindle-ssh.sh 'sh /mnt/us/.eink-sdk/control/activate && /var/run/eink-sdk/usr/bin/kppmods-start'
 ```
 
 Or tap **KPP Mods** in the library. Do not redeploy to "restore" the UI; the

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Backup existing Kindle kppmods/SDK files to this PC over SSH.
-# Usage: kindle-backup.sh [--host H] [--port P] [--user U] [--key PATH] [--out DIR]
+# Usage: kindle-backup.sh [--host H] [--port P] [--user U] [--key PATH] [--out DIR] [--emulator]
 # Output: backups/kindle-backup-<timestamp>.tgz + status files (on Windows folder).
 set -eu
 HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
@@ -17,11 +17,13 @@ while [ $# -gt 0 ]; do
     --key) KINDLE_KEY="$2"; shift 2;;
     --key=*) KINDLE_KEY="${1#--key=}"; shift;;
     --out) OUT="$2"; shift 2;;
+    --emulator) use_emulator; shift;;
     -h|--help) sed -n '2,5p' "$0"; exit 0;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
 done
 ensure_key
+require_kindle_host
 SSH="$(ssh_base)"
 SCP="$(scp_base)"
 TS="$(date +%Y%m%d-%H%M%S)"

@@ -18,7 +18,7 @@ bash scripts/build/wsl-fetch-bootlin.sh
 bash scripts/build/wsl-wire-bootlin.sh
 ```
 
-Result:
+Result (the default in `.env.example`; set `TOOL_HF` in `.env` to change it):
 
 ```text
 ~/kindle-toolchain/arm-kindlehf-linux-gnueabihf/bin/arm-kindlehf-linux-gnueabihf-g++
@@ -78,8 +78,8 @@ below the device's 2.35. Keep it that way when adding native code.
 
 ## 3.5 Where the paths live
 
-All path overrides are in `scripts/lib/kindle-env.sh` and can be set in the
-environment:
+All path overrides are set in `.env` and read by
+`scripts/lib/kindle-env.sh`:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |

@@ -17,8 +17,10 @@ device and host already satisfy it.
 > workspace starts from a device where both already work. Do that first; no
 > script here can bootstrap it.
 
-Do not continue if `ssh root@<kindle> uname -a` does not return an ARMv7
-hard-float kernel with a writable `/mnt/us`.
+Do not continue if `bash scripts/device/kindle-ssh.sh 'uname -a'` does not
+return an ARMv7 hard-float kernel with a writable `/mnt/us`. That helper reads
+the connection from `.env`; create it in
+[02-host-setup.md](02-host-setup.md#26-create-and-edit-env).
 
 ## Host
 
@@ -30,7 +32,7 @@ Choose one:
 
 | Requirement | Version | Notes |
 | --- | --- | --- |
-| WSL distro | Fedora 44 | `wsl -d FedoraLinux-44`. Override with `WSL_DISTRO` |
+| WSL distro | Fedora 44 | Set `WSL_DISTRO` in `.env`; the wrapper default is `FedoraLinux-44` |
 | Disk | ≥ 10 GB free | Submodules ~1 GB, build mirror + toolchain + emulator ~5–7 GB |
 | Node.js | 24.x | Required by the kppmods UI build |
 | Node.js | 16.20.2 | Only for standalone `react-kindle` apps; Metro 0.66 breaks on newer Node |

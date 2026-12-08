@@ -1,9 +1,10 @@
 #!/bin/bash
-# Shared Kindle SSH/build environment.
+# Shared Kindle configuration and helpers.
 #
-# Every shell entry point in scripts/ sources this file. Paths are derived from
-# this file's own location, so the repository can live anywhere; override any
-# value with an environment variable.
+# Every shell entry point in scripts/ sources this file. Values come from the
+# repository .env (copy .env.example) and can be overridden per run by the
+# command-line flags of the caller. Paths are derived from this file's own
+# location, so the repository can live anywhere.
 #
 #   . "$(dirname "$0")/../lib/kindle-env.sh"
 set -u
@@ -12,34 +13,76 @@ set -u
 _KINDLE_ENV_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 WIN_ROOT="${WIN_ROOT:-$(CDPATH= cd -- "$_KINDLE_ENV_DIR/../.." && pwd)}"
 
-# Device connection.
-KINDLE_HOST="${KINDLE_HOST:-<kindle-ip>}"
-KINDLE_PORT="${KINDLE_PORT:-2222}"
-KINDLE_USER="${KINDLE_USER:-root}"
-KINDLE_KEY="${KINDLE_KEY:-$HOME/.ssh/id_ed25519_kindle}"
-KINDLE_HOSTKEYS="${KINDLE_HOSTKEYS:-}"
+# Local configuration. .env is intentionally not committed.
+ENV_FILE="${KINDLE_ENV_FILE:-$WIN_ROOT/.env}"
+if [ -f "$ENV_FILE" ]; then
+  # Strip CRLF so a .env created on Windows still works under WSL.
+  _env_tmp="$(mktemp)"
+  tr -d '\r' < "$ENV_FILE" > "$_env_tmp"
+  set -a
+  # shellcheck disable=SC1090
+  . "$_env_tmp"
+  set +a
+  rm -f "$_env_tmp"
+fi
 
-# Windows-side copy of the key (accessible from WSL); staged into ~/.ssh on
-# first use so OpenSSH gets strict 600 permissions.
-WIN_SSH_KEY="${WIN_SSH_KEY:-/mnt/c/Users/$USER/.ssh/id_ed25519_kindle}"
+expand_tilde() {
+  case "${1:-}" in
+    "~") printf '%s' "$HOME" ;;
+    "~/"*) printf '%s/%s' "$HOME" "${1#~/}" ;;
+    *) printf '%s' "${1:-}" ;;
+  esac
+}
+
+# Device connection. KINDLE_HOST has no default: set it in .env.
+KINDLE_HOST="${KINDLE_HOST:-}"
+KINDLE_PORT="${KINDLE_PORT:-22}"
+KINDLE_USER="${KINDLE_USER:-root}"
+KINDLE_KEY="$(expand_tilde "${KINDLE_KEY:-}")"
+WIN_SSH_KEY="$(expand_tilde "${WIN_SSH_KEY:-}")"
+KINDLE_HOSTKEYS="$(expand_tilde "${KINDLE_HOSTKEYS:-}")"
 
 # Repository paths.
 SUB_KPPMODS="$WIN_ROOT/kppmods"                 # submodule: canonical source
-LINUX_SRC="${LINUX_SRC:-$HOME/kppmods}"         # WSL-native build mirror
-DIST_HF="${DIST_HF:-$LINUX_SRC/dist/kindlehf}"
-DIST_PW2="${DIST_PW2:-$LINUX_SRC/dist/kindlepw2}"
-BACKUP_DIR="${BACKUP_DIR:-$WIN_ROOT/backups}"
-KPPMODS_URL="${KPPMODS_URL:-https://github.com/Devsur11/kppmods.git}"
+LINUX_SRC="$(expand_tilde "${LINUX_SRC:-$HOME/kppmods}")"  # WSL build mirror
+DIST_HF="$(expand_tilde "${DIST_HF:-$LINUX_SRC/dist/kindlehf}")"
+DIST_PW2="$(expand_tilde "${DIST_PW2:-$LINUX_SRC/dist/kindlepw2}")"
+BACKUP_DIR="$(expand_tilde "${BACKUP_DIR:-$WIN_ROOT/backups}")"
+KPPMODS_URL="${KPPMODS_URL:-https://github.com/Devsur11/kppmods}"
 
 # Toolchains (Bootlin is wired to these names by wsl-wire-bootlin.sh).
-TOOL_HF="${TOOL_HF:-$HOME/kindle-toolchain/arm-kindlehf-linux-gnueabihf}"
-TOOL_PW2="${TOOL_PW2:-$HOME/kindle-toolchain/arm-kindlepw2-linux-gnueabi}"
+TOOL_HF="$(expand_tilde "${TOOL_HF:-$HOME/kindle-toolchain/arm-kindlehf-linux-gnueabihf}")"
+TOOL_PW2="$(expand_tilde "${TOOL_PW2:-$HOME/kindle-toolchain/arm-kindlepw2-linux-gnueabi}")"
 # Exact koxtoolchain outputs (preferred when present).
-XTOOLS_HF="${XTOOLS_HF:-$HOME/x-tools/arm-kindlehf-linux-gnueabihf}"
-XTOOLS_PW2="${XTOOLS_PW2:-$HOME/x-tools/arm-kindlepw2-linux-gnueabi}"
+XTOOLS_HF="$(expand_tilde "${XTOOLS_HF:-$HOME/x-tools/arm-kindlehf-linux-gnueabihf}")"
+XTOOLS_PW2="$(expand_tilde "${XTOOLS_PW2:-$HOME/x-tools/arm-kindlepw2-linux-gnueabi}")"
+
+# Emulator (optional).
+EMU_DIR="$(expand_tilde "${EMU_DIR:-$HOME/eink-emulator}")"
+EMU_MACHINE="${EMU_MACHINE:-scribe1-5203dl}"
+EMU_USER="${EMU_USER:-root}"
+EMU_HOST="${EMU_HOST:-127.0.0.1}"
+EMU_SSH_PORT="${EMU_SSH_PORT:-4042}"
+EMU_WIFI_SSH_PORT="${EMU_WIFI_SSH_PORT:-4043}"
+EMU_KEY="$(expand_tilde "${EMU_KEY:-$EMU_DIR/build/ssh/id_ed25519}")"
+EMU_UPDATE_BIN="$(expand_tilde "${EMU_UPDATE_BIN:-}")"
+
+require_kindle_host() {
+  if [ -z "${KINDLE_HOST:-}" ]; then
+    printf 'KINDLE_HOST is not set. Copy .env.example to .env and edit it.\n' >&2
+    exit 2
+  fi
+}
+
+use_emulator() {
+  KINDLE_HOST="$EMU_HOST"
+  KINDLE_PORT="$EMU_SSH_PORT"
+  KINDLE_USER="$EMU_USER"
+  KINDLE_KEY="$EMU_KEY"
+}
 
 ensure_key() {
-  if [ ! -f "${KINDLE_KEY:-}" ] && [ -f "$WIN_SSH_KEY" ]; then
+  if [ -z "${KINDLE_KEY:-}" ] && [ -n "${WIN_SSH_KEY:-}" ] && [ -f "$WIN_SSH_KEY" ]; then
     KINDLE_KEY="$WIN_SSH_KEY"
   fi
   case "${KINDLE_KEY:-}" in

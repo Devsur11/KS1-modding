@@ -43,8 +43,10 @@ build an extension.
 Target device (verified, do not re-detect): Kindle Scribe 1, firmware 5.20.0.1,
 ARMv7 hard-float → **kindlehf** profile, glibc **2.35**, `/app/bin/KPPSimpleLauncher`
 present, eink-sdk + kppmods already installed and running.
-SSH: `root@<kindle-ip>:2222`, key `~/.ssh/id_ed25519_kindle`
-(Windows path `%USERPROFILE%\.ssh`). Never change these defaults; pass through.
+
+SSH and tool paths come from the repository `.env` (copy `.env.example`). Never
+hardcode the address, port, user or key in scripts, docs or commits; add new
+settings to `.env.example` and read them through `scripts/lib/kindle-env.sh`.
 
 ## Repository map
 
@@ -128,10 +130,11 @@ monorepo's duplicate package names; always use the standalone flow below).
    `unified` styling profile automatically. Build warnings about
    `performance`/`MessageChannel`/`requestAnimationFrame` are benign (provided
    by the KPP runtime).
-4. Deploy: `npm run deploy -- --host root@<kindle-ip> --port 2222
-   --identity ~/.ssh/id_ed25519_kindle --launch`. It auto-detects firmware
-   from `/etc/prettyversion.txt` and ABI-checks binaries. Stop the app on
-   device before redeploying.
+4. Deploy: read the connection from `.env` and pass it, e.g.
+   `npm run deploy -- --host "$KINDLE_HOST" --port "$KINDLE_PORT"
+   --identity "$KINDLE_KEY" --launch` (or substitute the values). It
+   auto-detects firmware from `/etc/prettyversion.txt` and ABI-checks binaries.
+   Stop the app on device before redeploying.
 5. Rules: keep the app's `package-lock.json`; if `react-kindle` source changes,
    repack the tarball and `npm install <tarball>` in the app. Never commit
    `build/` output.
@@ -200,36 +203,35 @@ submodule is the pristine record. Known deviations baked into the runner, do not
 - `~/bin/kindletool` is a wrapper feeding stdin from /dev/null; the real
   binary is `kindletool.real`. KindleTool fatals on `freopen(NULL,stdin)`
   under headless `wsl --exec` (see `scripts/tools/wsl-kindletool-wrapper.sh`).
-- Instance `scribe1-5203dl` is not running by default; start it with
-  `run scribe1-5203dl`. SSH `root@127.0.0.1:4042`, key
-  `~/eink-emulator/build/ssh/id_ed25519` (`scp` needs `-O`); QMP socket
-  `~/eink-emulator/machines/scribe1-5203dl/scribe1-5203dl.qmp.sock`. Ports
-  4042/4043 deliberately avoid the real Kindle's 2222. `run` blocks forever — it
-  ends only via `eink-qmp.py ... quit`.
-- Deploy: `bash scripts/device/kindle-deploy.sh --host 127.0.0.1 --port 4042
-  --user root --key ~/eink-emulator/build/ssh/id_ed25519 --target kindlehf`.
+- Instance `EMU_MACHINE` (default `scribe1-5203dl`) is not running by default;
+  start it with `bash scripts/emulator/run.sh`. SSH uses `$EMU_USER@$EMU_HOST`
+  on `$EMU_SSH_PORT` with `$EMU_KEY` (`scp` needs `-O`); QMP socket is
+  `$EMU_DIR/machines/$EMU_MACHINE/$EMU_MACHINE.qmp.sock`. The emulator ports
+  deliberately avoid the real Kindle's SSH port. `run` blocks forever — it ends
+  only via `eink-qmp.py ... quit`.
+- Deploy: `bash scripts/device/kindle-deploy.sh --emulator --target kindlehf`.
   Backup/links/scriptlet logic is target-agnostic.
 - Verify: `kppmod status` (all packages, native errors 0), then
-  `eink-qmp.py --machine scribe1-5203dl screendump /tmp/x.ppm` +
-  `scripts/tools/convert-shot.py` → PNG. Always PPM — this QEMU build has no
-  libpng, so the PNG path errors out.
+  `bash scripts/emulator/wsl-emu-verify.sh` (PPM + PNG). Always PPM — this QEMU
+  build has no libpng, so the PNG path errors out.
 - `kppmod status`/`list` print EMPTY while the broker is still preparing
   after a reload, and SSH stalls under first-boot load. Both are transient:
   wait, re-check `pending_jobs`, do NOT redeploy blindly. Same for
   "KPP did not register with LIPC" right after a reload under TCG.
 - After guest reboot: re-run activate + `kppmods-start` (or the KPP Mods
   scriptlet). Instance persists on disk. Throwaway runs:
-  `run NAME --headless -- -snapshot`.
+  `bash scripts/emulator/run.sh -- -snapshot`.
 - The guest is 5.20.3 (libc 2.35) — the same Bootlin kindlehf build as the
   real device deploys unchanged.
 - Graphical runs: QEMU was rebuilt with SDL (`scripts/emulator/wsl-emu-sdl.sh`,
   needs `SDL2-devel` + reconfigure). `scripts/windows/Emu-Graphical.ps1` opens
-  the instance in a WSLg window (keeps 4042/4043 so agents can still SSH while
-  you watch).
+  the instance in a WSLg window (keeps the configured emulator ports so agents
+  can still SSH while you watch).
 
 ## Verification checklist (both tracks)
 
 - [ ] Correct Node (24 for kppmods UI, 16.20.2 for apps) — wrong Node is the #1 failure.
+- [ ] `.env` exists locally with `KINDLE_HOST` and the key; `.env` is not staged.
 - [ ] kindlehf target, ARM ELF, max GLIBC ≤ 2.34 (`readelf -V | grep GLIBC`).
 - [ ] Backup exists in `backups/` before deploy; device-side backup noted.
 - [ ] Post-deploy: `kppmod status` clean (extensions) or app launches via

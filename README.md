@@ -18,7 +18,7 @@ Read in order. Every page is written so a fresh machine can follow it.
 | Step | Document | What it covers |
 | --- | --- | --- |
 | 1 | [docs/01-prerequisites.md](docs/01-prerequisites.md) | Device, host and account requirements |
-| 2 | [docs/02-host-setup.md](docs/02-host-setup.md) | Windows + WSL Fedora (or Linux), Node, Python |
+| 2 | [docs/02-host-setup.md](docs/02-host-setup.md) | Windows + WSL Fedora (or Linux), Node, Python, `.env` |
 | 3 | [docs/03-toolchain.md](docs/03-toolchain.md) | ARM hard-float toolchain and the glibc ceiling |
 | 4 | [docs/04-device-sdk.md](docs/04-device-sdk.md) | eink-sdk/opkg on the Kindle |
 | 5 | [docs/05-build.md](docs/05-build.md) | Building the kindlehf payload |
@@ -26,7 +26,7 @@ Read in order. Every page is written so a fresh machine can follow it.
 | 7 | [docs/07-extensions.md](docs/07-extensions.md) | Every extension and its prerequisites |
 | 8 | [docs/08-emulator.md](docs/08-emulator.md) | Optional emulator loop |
 | 9 | [docs/09-troubleshooting.md](docs/09-troubleshooting.md) | Symptom → cause → fix |
-| 10 | [docs/10-reference.md](docs/10-reference.md) | Paths, environment variables, script index |
+| 10 | [docs/10-reference.md](docs/10-reference.md) | Paths, `.env` variables, script index |
 
 `knowledge/` is the engineering log: dated notes with evidence, failed
 approaches and verified fixes. Read the relevant note before re-investigating
@@ -49,6 +49,7 @@ kindle-modding/
 ├─ tests/                     offline fixtures
 ├─ knowledge/                 dated engineering notes
 ├─ vendor/                    packed react-kindle tarball
+├─ .env.example               configuration template (copy to .env)
 ├─ kppmods/                   submodule: framework, extensions, build
 ├─ eink-opkg-beta/            submodule: opkg bootstrap + package feeds
 ├─ react-kindle/              submodule: component toolkit
@@ -87,6 +88,17 @@ submodule that needs the runner-specific commit (see
 [docs/08-emulator.md](docs/08-emulator.md)). Initialize `eink-emulator` only
 when you actually need it.
 
+Then create the local configuration:
+
+```sh
+cp .env.example .env
+# edit KINDLE_HOST, KINDLE_PORT, KINDLE_USER, KINDLE_KEY and WSL_DISTRO
+```
+
+`.env` is ignored by Git; `.env.example` documents every value. See
+[docs/02-host-setup.md](docs/02-host-setup.md#26-create-and-edit-env) and the
+full table in [docs/10-reference.md](docs/10-reference.md#102-environment-variables).
+
 ## Quick reference
 
 | Task | Command |
@@ -97,8 +109,9 @@ when you actually need it.
 | Build kindlehf (Windows) | `.\scripts\windows\Build-Kindlehf.ps1 -SyncFromWindows` |
 | Back up the device | `.\scripts\windows\Kindle-Backup.ps1` |
 | Deploy (auto-backup) | `.\scripts\windows\Kindle-Deploy.ps1` |
-| Device status | `ssh ... '. /var/local/kindle-opkg/env; kppmod status'` |
-| Re-activate after reboot | `sh /mnt/us/.eink-sdk/control/activate && /var/run/eink-sdk/usr/bin/kppmods-start` |
+| Device shell | `bash scripts/device/kindle-ssh.sh` |
+| Device status | `bash scripts/device/kindle-ssh.sh '. /var/local/kindle-opkg/env; kppmod status'` |
+| Re-activate after reboot | `bash scripts/device/kindle-ssh.sh 'sh /mnt/us/.eink-sdk/control/activate && /var/run/eink-sdk/usr/bin/kppmods-start'` |
 | Run the emulator | `.\scripts\windows\Emu-Graphical.ps1` |
 
 ## What this repository deliberately does not contain

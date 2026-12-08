@@ -25,8 +25,9 @@ list:
 ## 5.2 Source of truth vs build mirror
 
 - `kppmods/` (submodule) is the canonical source.
-- The build runs in a WSL-native mirror, default `~/kppmods`, because compiling
-  over `/mnt/c` is slow and breaks on some tooling.
+- The build runs in a WSL-native mirror, configured by `LINUX_SRC` in `.env`
+  (default `~/kppmods`), because compiling over `/mnt/c` is slow and breaks on
+  some tooling.
 - `--sync-from-windows` copies the submodule into the mirror before building.
   Use it after editing source on Windows. Without it, the mirror is built as-is.
 
@@ -97,7 +98,7 @@ uses the ARM cross-toolchain from [03-toolchain.md](03-toolchain.md).
 ```
 
 The Windows path is the same mirror through the WSL share, for example
-`\\wsl$\FedoraLinux-44\home\<you>\kppmods\dist\kindlehf`.
+`\\wsl$\<WSL_DISTRO>\home\<you>\kppmods\dist\kindlehf`.
 
 The deploy script reads `DIST_HF` / `DIST_PW2` from
 `scripts/lib/kindle-env.sh`; override them when the mirror lives elsewhere.

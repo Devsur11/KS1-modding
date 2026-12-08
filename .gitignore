@@ -4,6 +4,11 @@ node_modules/
 .cache/
 out/
 
+# Local configuration (never commit; .env.example is the template)
+.env
+.env.*
+!.env.example
+
 # Device backups and dumps (never commit)
 backups/
 

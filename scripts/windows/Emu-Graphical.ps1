@@ -1,15 +1,21 @@
 # Run the Scribe 1 emulator with a graphical window (WSLg).
 # The QEMU window opens on the Windows desktop; close it (or Ctrl-C here) to
-# stop the emulator. SSH stays available on port 4042.
+# stop the emulator. SSH stays available on the configured emulator port.
 # First boot takes several minutes (opkg install + framework start).
 #
-# Requires the WSL runner at ~/eink-emulator (see docs/08-emulator.md).
+# Values come from .env (EMU_MACHINE, EMU_SSH_PORT, EMU_WIFI_SSH_PORT).
 param(
-    [string]$Machine = $(if ($env:EMU_MACHINE) { $env:EMU_MACHINE } else { "scribe1-5203dl" }),
-    [int]$SshPort = $(if ($env:EMU_SSH_PORT) { [int]$env:EMU_SSH_PORT } else { 4042 }),
-    [int]$WifiSshPort = $(if ($env:EMU_WIFI_SSH_PORT) { [int]$env:EMU_WIFI_SSH_PORT } else { 4043 })
+    [string]$Machine = "",
+    [int]$SshPort = 0,
+    [int]$WifiSshPort = 0
 )
-$script:WslDistro = if ($env:WSL_DISTRO) { $env:WSL_DISTRO } else { 'FedoraLinux-44' }
-$command = "export PATH=`"`$HOME/bin:`$PATH`" && cd ~/eink-emulator && ./eink run $Machine --ssh-port $SshPort --wifi-ssh-port $WifiSshPort"
+. "$PSScriptRoot\_common.ps1"
+
+if (-not $Machine) { $Machine = Get-EnvValue 'EMU_MACHINE' 'scribe1-5203dl' }
+if ($SshPort -eq 0) { $SshPort = [int](Get-EnvValue 'EMU_SSH_PORT' '4042') }
+if ($WifiSshPort -eq 0) { $WifiSshPort = [int](Get-EnvValue 'EMU_WIFI_SSH_PORT' '4043') }
+$emuDir = (Get-EnvValue 'EMU_DIR' '~/eink-emulator') -replace '^~', '$HOME'
+
+$command = "export PATH=`"`$HOME/bin:`$PATH`" && cd `"$emuDir`" && ./eink run $Machine --ssh-port $SshPort --wifi-ssh-port $WifiSshPort"
 & wsl -d $script:WslDistro --exec bash -lc $command
 exit $LASTEXITCODE

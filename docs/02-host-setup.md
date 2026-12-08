@@ -19,8 +19,8 @@ sudo dnf update -y
 ls /mnt/c/Users/<you>/<path>/kindle-modding
 ```
 
-`WSL_DISTRO` overrides the distro name used by the PowerShell wrappers. The
-default is `FedoraLinux-44`.
+`WSL_DISTRO` in `.env` selects the distro used by the PowerShell wrappers.
+The default is `FedoraLinux-44`; use the name you installed.
 
 ## 2.2 Install build dependencies
 
@@ -114,7 +114,58 @@ You should see four commits, one per submodule. A leading `-` means the
 submodule is not initialized; a `+` means the working tree is ahead of the
 recorded commit.
 
-## 2.6 Native Linux
+## 2.6 Create and edit `.env`
+
+All device and host settings live in one local file. Copy the committed
+template and edit it:
+
+```sh
+cp .env.example .env
+```
+
+`.env` is ignored by Git. `.env.example` is the documentation for every value;
+the full reference is in [10-reference.md](10-reference.md#102-environment-variables).
+
+The minimum you normally change:
+
+| Variable | Example | Meaning |
+| --- | --- | --- |
+| `KINDLE_HOST` | `192.168.1.50` | Kindle address (no scheme) |
+| `KINDLE_PORT` | `22` or `2222` | SSH port |
+| `KINDLE_USER` | `root` | SSH user |
+| `KINDLE_KEY` | `~/.ssh/id_ed25519_kindle` | Private key |
+| `WSL_DISTRO` | `FedoraLinux-44` | Distro used by the PowerShell wrappers |
+
+Example `.env`:
+
+```dotenv
+KINDLE_HOST=192.168.1.50
+KINDLE_PORT=2222
+KINDLE_USER=root
+KINDLE_KEY=~/.ssh/id_ed25519_kindle
+WSL_DISTRO=FedoraLinux-44
+```
+
+Rules:
+
+- One `KEY=VALUE` per line; use full-line `#` comments, not inline comments.
+- Paths are WSL paths: `/home/...`, `/mnt/c/...`, or `~/...`.
+- Quote values that contain spaces.
+- `.env` wins over ambient environment variables; command-line flags win over
+  `.env` for one run.
+- Windows-created CRLF files are converted while loading, so a `.env` saved by
+  a Windows editor works.
+
+Verify the device settings without touching the device:
+
+```sh
+bash scripts/device/kindle-ssh.sh 'uname -a'
+```
+
+When `KINDLE_HOST` is empty, device scripts stop with a message pointing back
+to `.env.example`.
+
+## 2.7 Native Linux
 
 Install the same packages with your distro's package manager. `dnf` names are
 in `scripts/build/wsl-install-deps.sh`; for Debian/Ubuntu the equivalents are
@@ -122,6 +173,6 @@ in `scripts/build/wsl-install-deps.sh`; for Debian/Ubuntu the equivalents are
 librsvg2-bin rsync curl git`. The shell scripts derive the repository root
 from their own location, so no path edits are required.
 
-## 2.7 Next
+## 2.8 Next
 
 Install the cross-toolchain: [03-toolchain.md](03-toolchain.md).

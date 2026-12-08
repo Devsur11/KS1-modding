@@ -1,5 +1,9 @@
 #!/bin/bash
+# First-time emulator host setup: dependencies, kindletool, runner clone.
 set -eu
+HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+# shellcheck disable=SC1091
+. "$HERE/../lib/kindle-env.sh"
 echo "=== disk ==="
 df -h "$HOME" | tail -1
 echo "=== host deps ==="
@@ -16,10 +20,10 @@ if ! command -v kindletool >/dev/null; then
 fi
 kindletool --help 2>&1 | head -3 || kindletool 2>&1 | head -3
 echo "=== eink checkout (WSL-native) ==="
-if [ ! -d "$HOME/eink-emulator/.git" ]; then
-  git clone https://github.com/katadelos/eink-emulator.git "$HOME/eink-emulator"
+if [ ! -d "$EMU_DIR/.git" ]; then
+  git clone https://github.com/katadelos/eink-emulator.git "$EMU_DIR"
 fi
-cd "$HOME/eink-emulator"
+cd "$EMU_DIR"
 git pull --ff-only || true
 git submodule update --init --depth 1 qemu 2>&1 | tail -2
 echo "=== models ==="

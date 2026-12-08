@@ -16,10 +16,14 @@ self-contained SDK store on the Kindle user partition and is linked into
 
 The store survives reboots; the `/var/run` links do not.
 
+Commands in this page use the `.env` connection through
+`scripts/device/kindle-ssh.sh` and `kindle-scp.sh`. See
+[02-host-setup.md](02-host-setup.md#26-create-and-edit-env).
+
 ## 4.1 Check what is already installed
 
 ```sh
-ssh -p 2222 root@<kindle-ip> '
+bash scripts/device/kindle-ssh.sh '
   ls -d /mnt/us/.eink-sdk 2>/dev/null || echo no-sdk
   ls -l /mnt/us/.eink-sdk/control/activate 2>/dev/null
   . /var/local/kindle-opkg/env 2>/dev/null
@@ -39,8 +43,8 @@ Copy the installer and run it **as root**; it downloads the matching bootstrap
 tarball from the public feed.
 
 ```sh
-scp -O -P 2222 eink-opkg-beta/install.sh root@<kindle-ip>:/tmp/install.sh
-ssh -p 2222 root@<kindle-ip> 'sh /tmp/install.sh'
+bash scripts/device/kindle-scp.sh eink-opkg-beta/install.sh /tmp/install.sh
+bash scripts/device/kindle-ssh.sh 'sh /tmp/install.sh'
 ```
 
 What it does:
@@ -73,7 +77,7 @@ sh /tmp/install.sh http://192.168.100.1:8000
 ## 4.3 Verify the SDK
 
 ```sh
-ssh -p 2222 root@<kindle-ip> '
+bash scripts/device/kindle-ssh.sh '
   sh /mnt/us/.eink-sdk/control/activate
   . /var/local/kindle-opkg/env
   opkg --version
@@ -90,9 +94,7 @@ The feed contains `kppmods` (`2.0.0+git...`) with a small upstream extension
 set. You can install it as a baseline:
 
 ```sh
-. /var/local/kindle-opkg/env
-opkg update
-opkg install kppmods
+bash scripts/device/kindle-ssh.sh '. /var/local/kindle-opkg/env; opkg update; opkg install kppmods'
 ```
 
 The local deploy in [06-deploy.md](06-deploy.md) then replaces it with the
@@ -105,8 +107,7 @@ useful smoke test that opkg works.
 The runtime is deliberately not persistent in RAM. After every reboot:
 
 ```sh
-sh /mnt/us/.eink-sdk/control/activate
-/var/run/eink-sdk/usr/bin/kppmods-start
+bash scripts/device/kindle-ssh.sh 'sh /mnt/us/.eink-sdk/control/activate && /var/run/eink-sdk/usr/bin/kppmods-start'
 ```
 
 Or tap **KPP Mods** in the library. The deploy script installs that scriptlet
@@ -115,8 +116,7 @@ to `/mnt/us/documents/kppmods.sh`.
 Check status:
 
 ```sh
-. /var/local/kindle-opkg/env
-kppmod status
+bash scripts/device/kindle-ssh.sh '. /var/local/kindle-opkg/env; kppmod status'
 ```
 
 ## 4.6 If something goes wrong

@@ -69,31 +69,55 @@ git -C kppmods remote add fork https://github.com/Devsur11/kppmods
 
 ## 10.2 Environment variables
 
-All are optional; defaults live in `scripts/lib/kindle-env.sh`.
+All configuration lives in `.env` at the repository root. Copy the committed
+template once:
 
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `KINDLE_HOST` | `<kindle-ip>` | Device address |
-| `KINDLE_PORT` | `2222` | SSH port |
-| `KINDLE_USER` | `root` | SSH user |
-| `KINDLE_KEY` | `~/.ssh/id_ed25519_kindle` | SSH private key |
-| `KINDLE_HOSTKEYS` | empty | Optional known-hosts file |
-| `WIN_SSH_KEY` | `/mnt/c/Users/$USER/.ssh/id_ed25519_kindle` | Windows key copied into WSL |
-| `WIN_ROOT` | repository root | Windows-visible checkout |
-| `SUB_KPPMODS` | `$WIN_ROOT/kppmods` | Canonical submodule |
-| `LINUX_SRC` | `~/kppmods` | WSL build mirror |
-| `DIST_HF` | `$LINUX_SRC/dist/kindlehf` | kindlehf payload |
-| `DIST_PW2` | `$LINUX_SRC/dist/kindlepw2` | kindlepw2 payload |
-| `BACKUP_DIR` | `$WIN_ROOT/backups` | PC-side backups |
-| `KPPMODS_URL` | fork URL | Clone source for the mirror |
-| `TOOL_HF` / `TOOL_PW2` | `~/kindle-toolchain/...` | Wired toolchains |
-| `XTOOLS_HF` / `XTOOLS_PW2` | `~/x-tools/...` | koxtoolchain output, preferred |
-| `KPPMODS_TOOLCHAIN_ROOT` | set by build | CMake toolchain override |
-| `WSL_DISTRO` | `FedoraLinux-44` | Distro used by PowerShell wrappers |
-| `EMU_MACHINE` | `scribe1-5203dl` | Emulator instance |
-| `EMU_SSH_PORT` | `4042` | Emulator SSH port |
-| `EMU_WIFI_SSH_PORT` | `4043` | Emulator Wi-Fi SSH port |
-| `EMU_UPDATE_BIN` | empty | Firmware image for emulator import |
+```sh
+cp .env.example .env
+```
+
+`.env` is ignored by Git. `.env.example` documents every value and is the file
+to read when in doubt. The loader strips CRLF, so a Windows-saved `.env` is
+fine.
+
+| Variable | Required | Example / default | Meaning |
+| --- | --- | --- | --- |
+| `KINDLE_HOST` | **yes** | `kindle.local` | Device address; no scheme |
+| `KINDLE_PORT` | no | `2222` | SSH port (`22` for stock) |
+| `KINDLE_USER` | no | `root` | SSH user |
+| `KINDLE_KEY` | no | `~/.ssh/id_ed25519_kindle` | Private key; `/mnt/c/...` keys are staged with mode 600 |
+| `WIN_SSH_KEY` | no | empty | Optional Windows-side key used when `KINDLE_KEY` is missing |
+| `KINDLE_HOSTKEYS` | no | empty | Optional known-hosts file |
+| `KINDLE_ENV_FILE` | no | `<repo>/.env` | Load a different env file |
+| `WSL_DISTRO` | no | `FedoraLinux-44` | Distro used by the PowerShell wrappers |
+| `KPPMODS_URL` | no | fork URL | Clone source for the build mirror |
+| `LINUX_SRC` | no | `~/kppmods` | WSL-native build mirror |
+| `DIST_HF` | no | `$LINUX_SRC/dist/kindlehf` | kindlehf payload |
+| `DIST_PW2` | no | `$LINUX_SRC/dist/kindlepw2` | kindlepw2 payload |
+| `BACKUP_DIR` | no | `<repo>/backups` | PC-side backups |
+| `TOOL_HF` / `TOOL_PW2` | no | `~/kindle-toolchain/...` | Wired toolchains |
+| `XTOOLS_HF` / `XTOOLS_PW2` | no | `~/x-tools/...` | koxtoolchain output, preferred |
+| `KPPMODS_TOOLCHAIN_ROOT` | no | set by build | CMake toolchain override |
+| `EMU_DIR` | no | `~/eink-emulator` | Emulator runner (WSL) |
+| `EMU_MACHINE` | no | `scribe1-5203dl` | Emulator instance |
+| `EMU_USER` | no | `root` | Emulator SSH user |
+| `EMU_HOST` | no | `127.0.0.1` | Emulator address |
+| `EMU_SSH_PORT` | no | `4042` | Emulator SSH port |
+| `EMU_WIFI_SSH_PORT` | no | `4043` | Emulator Wi-Fi SSH port |
+| `EMU_KEY` | no | `$EMU_DIR/build/ssh/id_ed25519` | Emulator key |
+| `EMU_UPDATE_BIN` | no | empty | Firmware image for `eink import` |
+| `WIN_ROOT` | derived | repository root | Windows-visible checkout |
+| `SUB_KPPMODS` | derived | `$WIN_ROOT/kppmods` | Canonical submodule |
+
+Precedence: `.env` overrides ambient environment variables; command-line flags
+override `.env` for one run. Use `.env` for anything persistent.
+
+Scripts that need a device stop with a clear message when `KINDLE_HOST` is
+empty:
+
+```text
+KINDLE_HOST is not set. Copy .env.example to .env and edit it.
+```
 
 ## 10.3 Paths
 
@@ -105,12 +129,13 @@ All are optional; defaults live in `scripts/lib/kindle-env.sh`.
 | `eink-opkg-beta/` | Installer + feeds |
 | `react-kindle/` | Toolkit submodule |
 | `vendor/react-kindle-0.1.0.tgz` | Packed toolkit for standalone apps |
-| `~/kppmods` | WSL build mirror |
-| `~/kppmods/dist/<target>` | Build output |
-| `~/kindle-toolchain/` | Bootlin-wired toolchains |
-| `~/x-tools/` | koxtoolchain output |
-| `~/eink-emulator` | Emulator runner (WSL) |
-| `backups/` | PC-side backups (ignored) |
+| `.env` | Local configuration (ignored); `.env.example` is the template |
+| `LINUX_SRC` (default `~/kppmods`) | WSL build mirror |
+| `DIST_HF` / `DIST_PW2` | Build output (default `$LINUX_SRC/dist/<target>`) |
+| `TOOL_HF` / `TOOL_PW2` | Bootlin-wired toolchains |
+| `XTOOLS_HF` / `XTOOLS_PW2` | koxtoolchain output |
+| `EMU_DIR` (default `~/eink-emulator`) | Emulator runner (WSL) |
+| `BACKUP_DIR` (default `backups/`) | PC-side backups (ignored) |
 | `.cache/`, `out/` | Local scratch (ignored) |
 
 ### Device
@@ -133,9 +158,9 @@ All are optional; defaults live in `scripts/lib/kindle-env.sh`.
 | Script | Usage |
 | --- | --- |
 | `Build-Kindlehf.ps1` | `.\Build-Kindlehf.ps1 [-Target kindlehf] [-CoreOnly] [-Clean] [-SyncFromWindows]` |
-| `Kindle-Backup.ps1` | `.\Kindle-Backup.ps1 [-KindleHost H] [-Port P] [-User U] [-Key PATH]` |
-| `Kindle-Deploy.ps1` | `.\Kindle-Deploy.ps1 [-KindleHost H] [-Port P] [-Target T] [-SkipBackup] [-Key PATH]` |
-| `Emu-Graphical.ps1` | `.\Emu-Graphical.ps1 [-Machine NAME] [-SshPort 4042] [-WifiSshPort 4043]` |
+| `Kindle-Backup.ps1` | `.\Kindle-Backup.ps1 [-KindleHost H] [-Port P] [-User U] [-Key PATH]` (defaults from `.env`) |
+| `Kindle-Deploy.ps1` | `.\Kindle-Deploy.ps1 [-KindleHost H] [-Port P] [-Target T] [-SkipBackup] [-Key PATH]` (defaults from `.env`) |
+| `Emu-Graphical.ps1` | `.\Emu-Graphical.ps1 [-Machine NAME] [-SshPort N] [-WifiSshPort N]` (defaults from `.env`) |
 
 ### Build and host (`scripts/build/`)
 
@@ -153,8 +178,10 @@ All are optional; defaults live in `scripts/lib/kindle-env.sh`.
 
 | Script | Usage |
 | --- | --- |
-| `kindle-backup.sh` | `[--host H] [--port P] [--user U] [--key PATH] [--out DIR]` |
-| `kindle-deploy.sh` | `[--host H] [--port P] [--user U] [--key PATH] [--target T] [--dist DIR] [--skip-backup] [--no-restart]` |
+| `kindle-backup.sh` | `[--host H] [--port P] [--user U] [--key PATH] [--out DIR] [--emulator]` |
+| `kindle-deploy.sh` | `[--host H] [--port P] [--user U] [--key PATH] [--target T] [--dist DIR] [--skip-backup] [--no-restart] [--emulator]` |
+| `kindle-ssh.sh` | `[--emulator] [command ...]`; opens a shell with no command |
+| `kindle-scp.sh` | `[--emulator] LOCAL REMOTE_PATH` |
 | `clear-kpp-crash-data.sh` | Install to `/mnt/us/documents`; `[--dry-run]` |
 
 ### Emulator (`scripts/emulator/`)
@@ -163,7 +190,7 @@ All are optional; defaults live in `scripts/lib/kindle-env.sh`.
 `wsl-emulator-qemu-tip.sh`, `wsl-emu-sdl.sh`, `wsl-emu-check.sh`,
 `wsl-emu-cli.sh`, `wsl-emu-diag.sh`, `wsl-emu-deepdiag.sh`,
 `wsl-emu-kpp.sh`, `wsl-emu-ui.sh`, `wsl-emu-verify.sh`,
-`wsl-emu-watchdog.sh`. See [08-emulator.md](08-emulator.md).
+`wsl-emu-watchdog.sh`, `run.sh`. See [08-emulator.md](08-emulator.md).
 
 ### Tools (`scripts/tools/`)
 
@@ -195,8 +222,10 @@ Update this table when a pin changes.
 ## 10.6 File map
 
 ```text
+.env                         local configuration (ignored)
+.env.example                 configuration template and documentation
 docs/01-prerequisites.md     device/host/account requirements
-docs/02-host-setup.md        WSL, Node, Python, clone
+docs/02-host-setup.md        WSL, Node, Python, clone, .env
 docs/03-toolchain.md         Bootlin/koxtoolchain, glibc rule
 docs/04-device-sdk.md        eink-sdk/opkg bootstrap and activation
 docs/05-build.md             build flags, mirror, output, IPK note

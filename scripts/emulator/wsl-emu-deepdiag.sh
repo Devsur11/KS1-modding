@@ -1,10 +1,14 @@
 #!/bin/bash
-# Deep kppmods diag on a Kindle guest. Usage: wsl-emu-deepdiag.sh [host] [port] [key]
+# Deep kppmods diag on the emulator guest.
+# Usage: wsl-emu-deepdiag.sh [host] [port] [key]
 set -u
-HOST="${1:-127.0.0.1}"
-PORT="${2:-4042}"
-KEY="${3:-$HOME/eink-emulator/build/ssh/id_ed25519}"
-SSH="ssh -n -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i $KEY -p $PORT root@$HOST"
+HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+# shellcheck disable=SC1091
+. "$HERE/../lib/kindle-env.sh"
+HOST="${1:-$EMU_HOST}"
+PORT="${2:-$EMU_SSH_PORT}"
+KEY="${3:-$EMU_KEY}"
+SSH="ssh -n -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -i $KEY -p $PORT $EMU_USER@$HOST"
 $SSH '
 echo "=== kpp processes ==="; ps w 2>/dev/null | grep -i kpp | grep -v grep | cut -c1-120
 echo "=== upstart ==="; /sbin/initctl status kppmods 2>&1; /sbin/initctl status kppmods-storage 2>&1

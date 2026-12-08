@@ -2,7 +2,7 @@
 # Deploy freshly cross-compiled kppmods to Kindle over SSH.
 # Flow: auto-backup PC copy -> upload dist -> server-side backup ->
 # copy into /mnt/us/.eink-sdk/usr -> prepare-runtime -> kppmods-start -> verify.
-# Usage: kindle-deploy.sh [--host H] [--port P] [--user U] [--key PATH]
+# Usage: kindle-deploy.sh [--host H] [--port P] [--user U] [--key PATH] [--emulator]
 #        [--target kindlehf|kindlepw2] [--dist DIR] [--skip-backup] [--no-restart]
 # --no-restart installs files/links but defers runtime activation and reload.
 set -eu
@@ -29,6 +29,7 @@ while [ $# -gt 0 ]; do
     --dist=*) DIST="${1#--dist=}"; shift;;
     --skip-backup) SKIP_BACKUP=1; shift;;
     --no-restart) RESTART=0; shift;;
+    --emulator) use_emulator; shift;;
     -h|--help) sed -n '2,8p' "$0"; exit 0;;
     *) echo "unknown arg: $1" >&2; exit 2;;
   esac
@@ -42,6 +43,7 @@ if [ ! -f "$DIST/usr/bin/kppmod" ]; then
   exit 1
 fi
 ensure_key
+require_kindle_host
 SSH="$(ssh_base)"
 SCP="$(scp_base)"
 TS="$(date +%Y%m%d-%H%M%S)"

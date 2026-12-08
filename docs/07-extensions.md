@@ -106,7 +106,7 @@ is a separate project; this workspace does not bundle it.
   - binary `/mnt/us/koreader/dropbear`
   - key file `/mnt/us/koreader/settings/SSH/authorized_keys`
   - host keys in the same directory
-  - default port 2222 (configurable)
+  - default port 2222 (the extension's own `sshPort` setting, not `.env`)
 - A stock Kindle has no dropbear; without KOReader the SSH button cannot work.
   The fallback path tries system dropbear if present (emulator), not stock
   firmware.

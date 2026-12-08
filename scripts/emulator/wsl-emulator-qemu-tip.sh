@@ -4,8 +4,11 @@
 # Upstream .gitmodules still points at 0b90580, which no longer exists; the
 # runner keeps a local commit for b75b93c instead. Run this once after cloning.
 set -eu
+HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+# shellcheck disable=SC1091
+. "$HERE/../lib/kindle-env.sh"
 export PATH="$HOME/bin:$PATH"
-cd "$HOME/eink-emulator"
+cd "$EMU_DIR"
 echo "=== fetch qemu branch tip ==="
 git -C .git/modules/qemu fetch --depth 1 origin eink-emulator 2>&1 | tail -2
 echo "=== checkout tip in submodule ==="
@@ -24,6 +27,6 @@ if [ -n "${EMU_UPDATE_BIN:-}" ]; then
   ./eink import "$EMU_UPDATE_BIN" --model kindle-scribe-1 2>&1 | tail -5
 else
   echo "No EMU_UPDATE_BIN set; skipping firmware import."
-  echo "Re-run with: EMU_UPDATE_BIN=/path/to/update_kindle_scribe_5.20.3.bin $0"
+  echo "Set EMU_UPDATE_BIN in .env, or pass the path here."
 fi
 echo IMPORT-DONE

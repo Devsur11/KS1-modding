@@ -56,18 +56,19 @@ before changing anything. Most failures are one of the following.
 | `kindletool` fatal on stdin | `wsl --exec` broken pipe | Install the wrapper (`wsl-emulator-tools.sh`) |
 | Screenshot conversion fails | No libpng in QEMU | Capture PPM; convert with `scripts/tools/convert-shot.py` |
 | `kppmod` empty after reload | Broker preparing | Wait and re-check |
-| SSH connection refused | Instance not running / wrong port | Start it; use 4042, not 2222 |
+| SSH connection refused | Instance not running / wrong port | Start it; use `EMU_SSH_PORT` from `.env` |
 | GUI window does not open | QEMU built without SDL | Run `scripts/emulator/wsl-emu-sdl.sh` |
 
 ## 9.5 Diagnostic commands
 
 ```sh
 # Host: what did I build?
-file ~/kppmods/dist/kindlehf/usr/bin/kppmod
-readelf -V ~/kppmods/dist/kindlehf/usr/bin/kppmod | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail
+. scripts/lib/kindle-env.sh
+file "$DIST_HF/usr/bin/kppmod"
+readelf -V "$DIST_HF/usr/bin/kppmod" | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail
 
 # Device: what is installed and healthy?
-ssh -p 2222 root@<kindle-ip> '
+bash scripts/device/kindle-ssh.sh '
   . /var/local/kindle-opkg/env
   kppmod list
   kppmod status

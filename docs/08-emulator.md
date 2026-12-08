@@ -10,10 +10,11 @@ available.
 | Copy | Purpose |
 | --- | --- |
 | `eink-emulator/` submodule | Pristine upstream record, pinned in this repo |
-| `~/eink-emulator` in WSL | The runner used to create instances and boot QEMU |
+| `EMU_DIR` in WSL (default `~/eink-emulator`) | The runner used to create instances and boot QEMU |
 
 The submodule is not the runner. `scripts/emulator/wsl-emulator-setup.sh`
-clones/updates the WSL copy.
+clones/updates the WSL copy. `EMU_DIR` and the other emulator values are set in
+`.env`; see [02-host-setup.md](02-host-setup.md#26-create-and-edit-env).
 
 ## 8.2 First-time setup
 
@@ -34,34 +35,34 @@ bash scripts/emulator/wsl-emulator-qemu-tip.sh
 Firmware images are not committed. Import one only if you have it:
 
 ```sh
-EMU_UPDATE_BIN=/path/to/update_kindle_scribe_5.20.3.bin \
-  bash scripts/emulator/wsl-emulator-qemu-tip.sh
+# set EMU_UPDATE_BIN in .env, then:
+bash scripts/emulator/wsl-emulator-qemu-tip.sh
 ```
 
 ## 8.3 The instance
 
-The supported instance is `scribe1-5203dl`:
+The default instance (edit in `.env` if you use another):
 
 | Property | Value |
 | --- | --- |
+| Machine | `EMU_MACHINE` (default `scribe1-5203dl`) |
 | Model | `kindle-scribe-1` |
 | Profile | `dvt` |
 | Firmware | 5.20.3 (same hard-float ABI and libc 2.35 as the device) |
 | Base | stock + auto-opkg, no `--jbsh` |
-| SSH | `root@127.0.0.1:4042` (Wi-Fi SSH `4043`) |
-| Key | `~/eink-emulator/build/ssh/id_ed25519` |
-| QMP socket | `~/eink-emulator/machines/scribe1-5203dl/scribe1-5203dl.qmp.sock` |
+| SSH | `$EMU_USER@$EMU_HOST:$EMU_SSH_PORT` (Wi-Fi `EMU_WIFI_SSH_PORT`) |
+| Key | `EMU_KEY` (default `$EMU_DIR/build/ssh/id_ed25519`) |
+| QMP socket | `$EMU_DIR/machines/$EMU_MACHINE/$EMU_MACHINE.qmp.sock` |
 
-It is not running by default. Ports 4042/4043 deliberately avoid the real
-Kindle's 2222.
+It is not running by default. The emulator ports deliberately avoid the real
+Kindle's SSH port.
 
 ## 8.4 Run it
 
 Headless (blocks until QEMU quits):
 
 ```sh
-wsl -d FedoraLinux-44 --exec bash -lc \
-  'export PATH="$HOME/bin:$PATH" && cd ~/eink-emulator && ./eink run scribe1-5203dl --ssh-port 4042 --wifi-ssh-port 4043'
+bash scripts/emulator/run.sh
 ```
 
 Graphical (WSLg window):
@@ -73,26 +74,26 @@ Graphical (WSLg window):
 Throwaway run that discards disk changes:
 
 ```sh
-./eink run scribe1-5203dl --headless -- -snapshot
+bash scripts/emulator/run.sh -- -snapshot
 ```
 
 Stop a run with:
 
 ```sh
-python3 scripts/eink-qmp.py --machine scribe1-5203dl quit
+# in WSL, from the repository root
+. scripts/lib/kindle-env.sh
+cd "$EMU_DIR" && python3 scripts/eink-qmp.py --machine "$EMU_MACHINE" quit
 ```
 
 `run` blocks forever; closing the window or QMP is the only exit.
 
 ## 8.5 Deploy to the emulator
 
-The deploy script is target-agnostic:
+`--emulator` switches the deploy script to the `EMU_*` connection:
 
 ```sh
-bash scripts/device/kindle-deploy.sh \
-  --host 127.0.0.1 --port 4042 --user root \
-  --key ~/eink-emulator/build/ssh/id_ed25519 \
-  --target kindlehf
+bash scripts/device/kindle-deploy.sh --emulator
+bash scripts/device/kindle-backup.sh --emulator
 ```
 
 `scp` needs `-O` on this SSH build; the wrapper already does that.
@@ -100,28 +101,30 @@ bash scripts/device/kindle-deploy.sh \
 ## 8.6 Verify and screenshot
 
 ```sh
-ssh -n -i ~/eink-emulator/build/ssh/id_ed25519 -p 4042 root@127.0.0.1 \
-  '. /var/local/kindle-opkg/env; kppmod status'
+bash scripts/device/kindle-ssh.sh --emulator '. /var/local/kindle-opkg/env; kppmod status'
 ```
 
 Capture the screen (PPM only; this QEMU build has no libpng):
 
 ```sh
-cd ~/eink-emulator
-python3 scripts/eink-qmp.py --machine scribe1-5203dl screendump /tmp/emu.ppm
-python3 /mnt/c/Users/<you>/<path>/kindle-modding/scripts/tools/convert-shot.py \
-  /tmp/emu.ppm /tmp/emu.png
+bash scripts/emulator/wsl-emu-verify.sh
 ```
 
-`scripts/emulator/wsl-emu-verify.sh` does both steps and writes
-`/tmp/emu-kppmods.png`.
+`wsl-emu-verify.sh` writes `/tmp/emu-kppmods.png`. To capture manually:
+
+```sh
+. scripts/lib/kindle-env.sh
+cd "$EMU_DIR"
+python3 scripts/eink-qmp.py --machine "$EMU_MACHINE" screendump /tmp/emu.ppm
+python3 /path/to/kindle-modding/scripts/tools/convert-shot.py /tmp/emu.ppm /tmp/emu.png
+```
 
 ## 8.7 After a guest reboot
 
 Re-run activation:
 
 ```sh
-ssh ... 'sh /mnt/us/.eink-sdk/control/activate && /var/run/eink-sdk/usr/bin/kppmods-start'
+bash scripts/device/kindle-ssh.sh --emulator 'sh /mnt/us/.eink-sdk/control/activate && /var/run/eink-sdk/usr/bin/kppmods-start'
 ```
 
 The instance persists on disk. Do not redeploy just because the UI reverted.
@@ -141,9 +144,9 @@ The instance persists on disk. Do not redeploy just because the UI reverted.
 | `wsl-emu-watchdog.sh` | Sleep, then print serial/boot markers |
 | `wsl-emu-verify.sh` | Pending jobs + screenshot |
 | `wsl-emu-sdl.sh` | Rebuild QEMU with SDL display support |
+| `run.sh` | Run the emulator using `EMU_*` from `.env` |
 
-All take machine/port arguments or the `EMU_MACHINE` / `EMU_SSH_PORT`
-environment variables.
+All read `EMU_*` from `.env`; command-line arguments override.
 
 ## 8.9 Known deviations (do not "fix")
 
