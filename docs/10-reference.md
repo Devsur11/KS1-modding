@@ -82,15 +82,15 @@ fine.
 
 | Variable | Required | Example / default | Meaning |
 | --- | --- | --- | --- |
-| `KINDLE_HOST` | **yes** | `kindle.local` | Device address; no scheme |
-| `KINDLE_PORT` | no | `2222` | SSH port (`22` for stock) |
+| `KINDLE_HOST` | **yes** | `192.168.1.50` | Device address; no scheme |
+| `KINDLE_PORT` | no | `22` | SSH port (`2222` for USBnet) |
 | `KINDLE_USER` | no | `root` | SSH user |
-| `KINDLE_KEY` | no | `~/.ssh/id_ed25519_kindle` | Private key; `/mnt/c/...` keys are staged with mode 600 |
+| `KINDLE_KEY` | no | `~/.ssh/id_ed25519` | Private key; `/mnt/c/...` keys are staged with mode 600 |
 | `WIN_SSH_KEY` | no | empty | Optional Windows-side key used when `KINDLE_KEY` is missing |
 | `KINDLE_HOSTKEYS` | no | empty | Optional known-hosts file |
 | `KINDLE_ENV_FILE` | no | `<repo>/.env` | Load a different env file |
-| `WSL_DISTRO` | no | `FedoraLinux-44` | Distro used by the PowerShell wrappers |
-| `KPPMODS_URL` | no | fork URL | Clone source for the build mirror |
+| `WSL_DISTRO` | **yes** | `Ubuntu` | Distro used by the PowerShell wrappers |
+| `KPPMODS_URL` | no | upstream URL | Clone source for the build mirror (point at the project fork for custom extensions) |
 | `LINUX_SRC` | no | `~/kppmods` | WSL-native build mirror |
 | `DIST_HF` | no | `$LINUX_SRC/dist/kindlehf` | kindlehf payload |
 | `DIST_PW2` | no | `$LINUX_SRC/dist/kindlepw2` | kindlepw2 payload |
@@ -99,7 +99,7 @@ fine.
 | `XTOOLS_HF` / `XTOOLS_PW2` | no | `~/x-tools/...` | koxtoolchain output, preferred |
 | `KPPMODS_TOOLCHAIN_ROOT` | no | set by build | CMake toolchain override |
 | `EMU_DIR` | no | `~/eink-emulator` | Emulator runner (WSL) |
-| `EMU_MACHINE` | no | `scribe1-5203dl` | Emulator instance |
+| `EMU_MACHINE` | no | `scribe1-demo` | Emulator instance name |
 | `EMU_USER` | no | `root` | Emulator SSH user |
 | `EMU_HOST` | no | `127.0.0.1` | Emulator address |
 | `EMU_SSH_PORT` | no | `4042` | Emulator SSH port |

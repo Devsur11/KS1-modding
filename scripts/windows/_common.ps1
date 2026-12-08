@@ -43,7 +43,10 @@ function Get-EnvValue {
     return $Default
 }
 
-$script:WslDistro = Get-EnvValue 'WSL_DISTRO' 'FedoraLinux-44'
+$script:WslDistro = Get-EnvValue 'WSL_DISTRO' ''
+if (-not $script:WslDistro) {
+    throw "WSL_DISTRO is not set. Copy .env.example to .env and edit it."
+}
 
 function Convert-WindowsPathToWsl {
     param([Parameter(Mandatory)][string]$Path)

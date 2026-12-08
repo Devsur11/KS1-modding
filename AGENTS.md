@@ -203,7 +203,7 @@ submodule is the pristine record. Known deviations baked into the runner, do not
 - `~/bin/kindletool` is a wrapper feeding stdin from /dev/null; the real
   binary is `kindletool.real`. KindleTool fatals on `freopen(NULL,stdin)`
   under headless `wsl --exec` (see `scripts/tools/wsl-kindletool-wrapper.sh`).
-- Instance `EMU_MACHINE` (default `scribe1-5203dl`) is not running by default;
+- Instance `EMU_MACHINE` (sample `scribe1-demo`) is not running by default;
   start it with `bash scripts/emulator/run.sh`. SSH uses `$EMU_USER@$EMU_HOST`
   on `$EMU_SSH_PORT` with `$EMU_KEY` (`scp` needs `-O`); QMP socket is
   `$EMU_DIR/machines/$EMU_MACHINE/$EMU_MACHINE.qmp.sock`. The emulator ports

@@ -97,18 +97,19 @@ cp .env.example .env
 bash scripts/device/kindle-ssh.sh 'uname -a'
 ```
 
-A local `.env` for the known device needs only:
+A local configuration needs only the real values in the local env file, for
+example:
 
 ```dotenv
-KINDLE_HOST=<kindle-ip>
-KINDLE_PORT=2222
-KINDLE_USER=root
-KINDLE_KEY=~/.ssh/id_ed25519_kindle
-WIN_SSH_KEY=/mnt/c/Users/<you>/.ssh/id_ed25519_kindle
-WSL_DISTRO=FedoraLinux-44
+KINDLE_HOST=<kindle-address>
+KINDLE_PORT=<ssh-port>
+KINDLE_USER=<ssh-user>
+KINDLE_KEY=~/.ssh/id_ed25519
+# WIN_SSH_KEY=/mnt/c/Users/<you>/.ssh/id_ed25519
+WSL_DISTRO=<your-wsl-distro>
 ```
 
-(The concrete values are in the user's `.env`, not in Git.)
+The concrete values stay in the user's local env file, not in Git.
 
 ## Rollback
 

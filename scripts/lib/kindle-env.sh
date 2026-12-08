@@ -48,7 +48,7 @@ LINUX_SRC="$(expand_tilde "${LINUX_SRC:-$HOME/kppmods}")"  # WSL build mirror
 DIST_HF="$(expand_tilde "${DIST_HF:-$LINUX_SRC/dist/kindlehf}")"
 DIST_PW2="$(expand_tilde "${DIST_PW2:-$LINUX_SRC/dist/kindlepw2}")"
 BACKUP_DIR="$(expand_tilde "${BACKUP_DIR:-$WIN_ROOT/backups}")"
-KPPMODS_URL="${KPPMODS_URL:-https://github.com/Devsur11/kppmods}"
+KPPMODS_URL="${KPPMODS_URL:-https://github.com/katadelos/kppmods}"
 
 # Toolchains (Bootlin is wired to these names by wsl-wire-bootlin.sh).
 TOOL_HF="$(expand_tilde "${TOOL_HF:-$HOME/kindle-toolchain/arm-kindlehf-linux-gnueabihf}")"
@@ -59,7 +59,7 @@ XTOOLS_PW2="$(expand_tilde "${XTOOLS_PW2:-$HOME/x-tools/arm-kindlepw2-linux-gnue
 
 # Emulator (optional).
 EMU_DIR="$(expand_tilde "${EMU_DIR:-$HOME/eink-emulator}")"
-EMU_MACHINE="${EMU_MACHINE:-scribe1-5203dl}"
+EMU_MACHINE="${EMU_MACHINE:-scribe1-demo}"
 EMU_USER="${EMU_USER:-root}"
 EMU_HOST="${EMU_HOST:-127.0.0.1}"
 EMU_SSH_PORT="${EMU_SSH_PORT:-4042}"

@@ -11,7 +11,7 @@ param(
 )
 . "$PSScriptRoot\_common.ps1"
 
-if (-not $Machine) { $Machine = Get-EnvValue 'EMU_MACHINE' 'scribe1-5203dl' }
+if (-not $Machine) { $Machine = Get-EnvValue 'EMU_MACHINE' 'scribe1-demo' }
 if ($SshPort -eq 0) { $SshPort = [int](Get-EnvValue 'EMU_SSH_PORT' '4042') }
 if ($WifiSshPort -eq 0) { $WifiSshPort = [int](Get-EnvValue 'EMU_WIFI_SSH_PORT' '4043') }
 $emuDir = (Get-EnvValue 'EMU_DIR' '~/eink-emulator') -replace '^~', '$HOME'

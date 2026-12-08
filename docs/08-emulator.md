@@ -45,7 +45,7 @@ The default instance (edit in `.env` if you use another):
 
 | Property | Value |
 | --- | --- |
-| Machine | `EMU_MACHINE` (default `scribe1-5203dl`) |
+| Machine | `EMU_MACHINE` (sample `scribe1-demo`) |
 | Model | `kindle-scribe-1` |
 | Profile | `dvt` |
 | Firmware | 5.20.3 (same hard-float ABI and libc 2.35 as the device) |
