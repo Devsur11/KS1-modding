@@ -141,7 +141,7 @@ package and read its `packaging/` scripts before installing.
 
 ## 7.11 Firmware matching
 
-Native extensions patch symbols and offsets from the 5.20.x firmware:
+Native extensions patch symbols and offsets from the 5.20.3 firmware:
 
 - `fake-registration`, `org.kppmods.statusbar`, `epub`
 - `scribe-toolkit` (four native modules)

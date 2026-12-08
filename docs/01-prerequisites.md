@@ -8,7 +8,7 @@ device and host already satisfy it.
 | Item | Required |
 | --- | --- |
 | Model | Kindle Scribe, 1st generation |
-| Firmware | 5.20.0.1 (verified). 5.20.3 is verified for the emulator; native patches target the 5.20.x family |
+| Firmware | 5.20.3 (only supported version) |
 | ABI | ARMv7 hard-float (`kindlehf`), glibc 2.35 |
 | Storage | `/mnt/us` mounted and writable; at least 100 MB free for the SDK + payload |
 | Access | Root shell over SSH |

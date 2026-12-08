@@ -6,6 +6,11 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-12-08: Supported firmware is 5.20.3 only](2026-12-08-supported-firmware-5.20.3.md)
+  — the workspace now states 5.20.3 as the only supported firmware; README,
+  AGENTS, prerequisites, build examples and firmware-match wording were
+  corrected. Historical notes keep older versions as evidence, not support.
+
 - [2026-12-08: Central `.env` configuration, no hard-coded SSH data](2026-12-08-env-configuration.md)
   — all device/build/emulator settings moved to a gitignored `.env` with a
   committed `.env.example`; shell loader and PowerShell parser share it,

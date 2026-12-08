@@ -37,7 +37,7 @@ before changing anything. Most failures are one of the following.
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | `kppmod status` empty / SSH stalls | Broker still preparing after reload | Wait; re-check `pending_jobs`; do not redeploy |
-| Native errors for one extension | Firmware build mismatch | Use the matching 5.20.x build; inspect `kppmod status` |
+| Native errors for one extension | Firmware build mismatch | Use the matching 5.20.3 build; inspect `kppmod status` |
 | Phantom tab freezes KPP | Stale payload with `workplace-tab` | Rebuild; deploy the current `dist` |
 | Extension missing from list | Not in `release.json` | Add it and rebuild (default builds only listed extensions) |
 | KPM entry unavailable | `kmc` or `sqlite3` missing | Install `/var/local/kmc/bin/kpm` and `sqlite3` |

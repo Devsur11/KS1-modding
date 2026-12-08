@@ -40,9 +40,10 @@ extensions, configuration changes, and creating or deleting device-side files
 proceed without asking. Do not infer device-write permission from a request to
 build an extension.
 
-Target device (verified, do not re-detect): Kindle Scribe 1, firmware 5.20.0.1,
-ARMv7 hard-float → **kindlehf** profile, glibc **2.35**, `/app/bin/KPPSimpleLauncher`
-present, eink-sdk + kppmods already installed and running.
+Target device (verified, do not re-detect): Kindle Scribe 1, firmware 5.20.3
+(only supported version), ARMv7 hard-float → **kindlehf** profile, glibc
+**2.35**, `/app/bin/KPPSimpleLauncher` present, eink-sdk + kppmods already
+installed and running.
 
 SSH and tool paths come from the repository `.env` (copy `.env.example`). Never
 hardcode the address, port, user or key in scripts, docs or commits; add new
@@ -124,8 +125,8 @@ monorepo's duplicate package names; always use the standalone flow below).
    your own persistence if needed.
 2. Toolchain: Node 16.20.2 ONLY (`export PATH="$HOME/node16/bin:$PATH"` in WSL;
    repo `engines` pins `16.20.x`, Metro 0.66 breaks on newer Node).
-3. Build offline for this device: `npm run build -- 5.20.0.1` → payload in
-   `build/apps/<Name>/5.20.0.1/` (`js/app.hbc` = Hermes bytecode 84,
+3. Build offline for this device: `npm run build -- 5.20.3` → payload in
+   `build/apps/<Name>/5.20.3/` (`js/app.hbc` = Hermes bytecode 84,
    `entry.js`, `config.appmgrd`, `target.json`). Firmware ≥5.18 selects the
    `unified` styling profile automatically. Build warnings about
    `performance`/`MessageChannel`/`requestAnimationFrame` are benign (provided

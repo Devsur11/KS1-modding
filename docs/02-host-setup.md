@@ -66,13 +66,13 @@ nvm alias node16 16.20.2
 ```sh
 cd MyApp
 nvm use 16.20.2
-npm run build -- 5.20.0.1
+npm run build -- 5.20.3
 ```
 
 Alternatively install Node 16 under `~/node16` and prefix `PATH` per command:
 
 ```sh
-PATH="$HOME/node16/bin:$PATH" npm run build -- 5.20.0.1
+PATH="$HOME/node16/bin:$PATH" npm run build -- 5.20.3
 ```
 
 ## 2.4 Python

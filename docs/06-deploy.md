@@ -145,5 +145,5 @@ rollback.
 - Do not copy `usr/` by hand and skip the manifest; the runtime will not see
   the files.
 - Native extensions must match the firmware build. If the device is not on the
-  expected 5.20.x build, some modules will refuse to load; check
+  expected 5.20.3 build, some modules will refuse to load; check
   `kppmod status`.
