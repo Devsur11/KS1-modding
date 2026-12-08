@@ -219,8 +219,9 @@ and relevant repository/commit references. Update an existing note for follow-up
 work on the same topic. Keep this index current.
 
 Local addresses and usernames in these notes are redacted as `<kindle-ip>`,
-`<old-kindle-ip>` and `<you>`. Older Git commits may still contain the original
-values; this is a raw engineering log, not a public setup guide.
+`<old-kindle-ip>` and `<you>`. The history was rewritten on 2026-12-08 to remove
+the original values from reachable commits; this remains a raw engineering log,
+not a public setup guide.
 
 Do not commit firmware, raw Home feed/account data, screenshots, credentials,
 backups or build payloads. Use minimal sanitized examples. A successful build or
