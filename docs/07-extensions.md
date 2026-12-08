@@ -17,7 +17,7 @@ These 16 are in `kppmods/release.json` and appear in the payload.
 | `custom-icons` | 2.0.0-r23 | UI | SVG icon set used by launcher/quick settings | — |
 | `quick-settings` | 2.0.0-r23 | UI | Quick Settings buttons; default Apps shortcut | `launcher`, `custom-icons` |
 | `quick-tools` | 1.0.0 | UI + actions | SSH toggle and Reload UI buttons | KOReader dropbear + authorized_keys for SSH |
-| `system-tools` | 2.0.0-r23 | UI + actions | Library and Settings shortcuts | — |
+| `system-tools` | 2.0.0-r23 | UI + actions | Library and Settings shortcuts | App Launcher for its two entries |
 | `org.kppmods.statusbar` | 2.0.0-r23 | Native | Status-bar host module (`statusbar` process) | Firmware symbols |
 | `status-items` | 2.0.0-r23 | UI | Adds status-bar items (Apps shortcut) | `org.kppmods.statusbar`, `launcher` |
 | `fake-registration` | 2.0.0-r23 | Native | Answers registration queries locally | Disabled by default |
@@ -29,8 +29,14 @@ These 16 are in `kppmods/release.json` and appear in the payload.
 
 ## 7.2 Enable, disable, reload
 
-Extensions are enabled by default after installation, except `fake-registration`
-(and the optional KOReader shortcut, if built). Use Settings → Extensions, or:
+A fresh deploy enables Scribe Toolkit, Kindle Package Manager, Kindle Tools and
+Browser Unlocked, plus the required `ui-host` and `mod-manager`. Everything else
+starts disabled. This set is defined by the repository, not by a user setting;
+change it after the first start with Settings → Extensions or the commands
+below. Existing installs keep their saved switches; `kppmod apply` replaces
+them explicitly.
+
+Use Settings → Extensions, or:
 
 ```sh
 . /var/local/kindle-opkg/env
@@ -40,8 +46,17 @@ kppmod disable <id>
 kppmod reload <id>
 ```
 
+To replace the whole disabled set at once:
+
+```sh
+bash scripts/device/kindle-ssh.sh '. /var/local/kindle-opkg/env; kppmod apply "[\"launcher\",\"quick-tools\"]"'
+```
+
 `enable` also enables dependencies from the manifest's `needs` list. Disabling
 a dependency disables its dependents.
+
+**Success:** `kppmod list` marks the expected entries enabled, and Settings →
+Extensions shows the same switches.
 
 ## 7.3 Settings
 

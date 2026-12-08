@@ -6,6 +6,11 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-12-08: Fresh-install enabled extension set](2026-12-08-fresh-install-defaults.md)
+  — fixed repository default: Scribe Toolkit, Kindle Package Manager, Kindle
+  Tools and Browser Unlocked on; the other optional extensions off, with
+  `ui-host`/`mod-manager` required. No env variable or CLI switch is exposed.
+
 - [2026-12-08: Documentation restructure from reader feedback](2026-12-08-docs-restructure.md)
   — reordered setup (clone inside WSL before dependencies), moved the device
   check and backup, split offline/local feeds, added first-build/rebuild

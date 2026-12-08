@@ -163,6 +163,12 @@ monorepo's duplicate package names; always use the standalone flow below).
 - **Reboots wipe runtime state by design** (`/var/run/*`, Upstart overlay).
   `/mnt/us/.eink-sdk` (payload + manifests) survives. Never "fix" a reverted
   UI with a redeploy — re-run activate + start.
+- **Fresh-install enabled set is repository-defined.** Deploy writes the
+  initial disabled set to `/mnt/us/.eink-sdk/var/lib/kppmods/disabled.json`
+  only when absent. Enabled: `scribe-toolkit`, `kindle-package-manager`,
+  `system-tools`, `browser-downloads` (plus required `ui-host`/`mod-manager`).
+  Everything else starts disabled; `ui-host` and `mod-manager` cannot be
+  disabled.
 - **glibc ceiling is the gate.** Binaries must need ≤ device glibc (2.35 here;
   check with `readelf -V | grep GLIBC`). Never use the Fedora system gcc for
   device binaries. If the ceiling changes (new firmware), re-verify before

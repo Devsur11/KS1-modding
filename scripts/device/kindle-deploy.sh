@@ -13,6 +13,10 @@ TARGET="kindlehf"
 DIST=""
 SKIP_BACKUP=0
 RESTART=1
+# Fresh-install deny-list. The runtime always enables ui-host and mod-manager.
+# Enabled by default: scribe-toolkit, kindle-package-manager, system-tools,
+# browser-downloads. Everything else starts disabled.
+DEFAULT_DISABLED_JSON='["launcher","custom-icons","quick-settings","quick-tools","status-items","org.kppmods.statusbar","antidox","hide-help","hide-legal","fake-registration"]'
 while [ $# -gt 0 ]; do
   case "$1" in
     --host) KINDLE_HOST="$2"; shift 2;;
@@ -73,6 +77,13 @@ cp -af /tmp/kppmods-new/usr/bin/kppmod /tmp/kppmods-new/usr/bin/kppmods-start /m
 rm -rf /mnt/us/.eink-sdk/usr/lib/kppmods /mnt/us/.eink-sdk/usr/share/kppmods
 cp -a /tmp/kppmods-new/usr/lib/kppmods /mnt/us/.eink-sdk/usr/lib/kppmods
 cp -a /tmp/kppmods-new/usr/share/kppmods /mnt/us/.eink-sdk/usr/share/kppmods
+mkdir -p /mnt/us/.eink-sdk/var/lib/kppmods
+if [ ! -f /mnt/us/.eink-sdk/var/lib/kppmods/disabled.json ]; then
+  printf '%s\n' '$DEFAULT_DISABLED_JSON' > /mnt/us/.eink-sdk/var/lib/kppmods/disabled.json
+  echo 'initial disabled set: $DEFAULT_DISABLED_JSON'
+else
+  echo 'keeping existing disabled set'
+fi
 sync
 echo installed; ls -l /mnt/us/.eink-sdk/usr/bin/kppmod
 echo device-backup: \$BK"
