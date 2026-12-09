@@ -6,6 +6,13 @@ evidence changes a diagnosis or a fix is verified.
 
 ## Index
 
+- [2026-12-09: Carafe Quick Settings buttons inert](2026-12-09-carafe-quick-settings-buttons.md)
+  — SSH and Reload UI rendered but never received taps because the adapter used
+  RN Pressable; stock Carafe rows use the native KPPButton class (module 476).
+  Resolves `kppButton` by signature, uses it for both controls, extends the
+  press regression, and records the pending device deploy plus the broken
+  emulator base-image chain.
+
 - [2026-12-08: Public-release preparation](2026-12-08-public-release-prep.md)
   — MIT license, third-party notices, brick disclaimer, App Launcher enabled in
   the fresh-install set, KPM/sqlite treated as jailbreak-provided, and Git
