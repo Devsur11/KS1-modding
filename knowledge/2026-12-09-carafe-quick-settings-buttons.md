@@ -76,19 +76,31 @@ The `tools/check-home-quick-notes.cjs` check fails because that extension was
 merged into `scribe-toolkit` and its directory is gone; this is pre-existing and
 unrelated.
 
-## Not done / blockers
+## Real-device deploy and confirmation (2026-12-09)
 
-- **Not deployed to the real Kindle yet.** Deployment needs explicit permission
-  and the repository `.env` currently does not load (`kindle-ssh.sh` reports
-  `KINDLE_HOST is not set`; the file is probably UTF-16 after a PowerShell
-  write). Re-save it as UTF-8 without a BOM, or pass the connection settings.
-- **Emulator verification is unavailable.** The `scribe1-5203dl` overlay's base
-  image chain is broken: the disk points at the 5.20.3 base, whose own backing
-  file `kindle-scribe-1-917cc909030549c2.qcow2` was removed in the 2026-12-07
-  cleanup. Rebuilding the base image is needed before the emulator can boot.
-- Device-side proof still required: open Carafe Quick Settings, tap SSH (server
-  starts; icon fills), tap again (server stops), then tap Reload UI and confirm
-  KPP restarts. `kppmod status` must stay `errors 0`.
+Deployed the rebuilt kindlehf payload at 19:13 with user permission.
+
+- PC backup: `backups/kindle-backup-20261209-191252.tgz`
+- Device backup: `/mnt/us/.eink-sdk-backup-20261209-191252`
+- Runtime: `runtime.fX4kRx`
+- `kppmod status`: `kppButton: 476`, `quick-tools` active and script
+  evaluated, native `errors: 0`, `pending_jobs: []`.
+- Read-only framebuffer capture
+  `kppmods/.cache/carafe-buttons/after-deploy.png` shows the Carafe quick
+  settings with SSH in the toggles row (filled because KOReader's server was
+  running) and Reload UI in the shortcuts row.
+- **The user tested both buttons on the device and confirmed they work.**
+
+Remaining environment issues (not code):
+
+- The repository `.env` still points at the sample `192.168.1.50`; the real
+  device is reachable at the address recorded in `~/.ssh/known_hosts`. The
+  deploy used explicit `--host/--port` overrides. Update `.env` so the wrapper
+  scripts use the right device.
+- Emulator verification remains unavailable: the `scribe1-5203dl` overlay's
+  base image chain is broken because
+  `kindle-scribe-1-917cc909030549c2.qcow2` was removed in the 2026-12-07
+  cleanup.
 
 ## Files
 
